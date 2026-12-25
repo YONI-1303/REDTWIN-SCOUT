@@ -138,15 +138,15 @@
  <div class="demos"><label>TRY A SAMPLE</label><button data-sample="0">Remote job message →</button><button data-sample="1">Student hackathon →</button><button data-sample="2">Course certificate →</button><button data-sample="3">Apartment rental →</button><button data-sample="4">Scholarship →</button></div>
 
  <div class="evidence-box" id="evidenceBox">
-  <div class="evidence-title-row"><div><div class="evidence-kicker">OPTIONAL / LIVE SOURCE CHECK</div><h4>Compare the offer with a published page</h4><p>Paste a public page you believe belongs to the organization. OfferShield fetches that page, then compares the claims locally.</p></div><span class="pill mint">EVIDENCE ENGINE v1</span></div>
-  <label class="evidence-label" for="evidenceUrl">PUBLIC SOURCE PAGE URL</label>
-  <input class="evidence-input" id="evidenceUrl" type="url" inputmode="url" placeholder="https://organization.org/programme-or-opportunity" autocomplete="url">
+  <div class="evidence-title-row"><div><div class="evidence-kicker">OPTIONAL / LIVE SOURCE CHECK</div><h4>Compare the offer with a published page</h4><p>Add the pages that explain the opportunity: announcement, rules, FAQ, eligibility, prizes, fees, contact or application page. OfferShield compares the message against all supplied pages.</p></div><span class="pill mint">EVIDENCE ENGINE v1</span></div>
+  <label class="evidence-label" for="evidenceUrl">SOURCE PAGE URLS — UP TO 5, ONE PER LINE</label>
+  <textarea class="evidence-input evidence-urls" id="evidenceUrl" rows="4" placeholder="https://organization.org/programme&#10;https://organization.org/rules&#10;https://organization.org/faq" spellcheck="false"></textarea>
   <label class="evidence-label" for="evidenceOrg">CLAIMED ORGANIZATION NAME (OPTIONAL)</label>
   <input class="evidence-input" id="evidenceOrg" type="text" maxlength="100" placeholder="Example: Example University" autocomplete="organization">
   <p class="evidence-footnote">Checks whether the name appears in the supplied page; this does not authenticate the organization.</p>
   <label class="evidence-label" for="evidenceEmail">SENDER EMAIL (OPTIONAL)</label>
   <input class="evidence-input" id="evidenceEmail" type="email" inputmode="email" placeholder="name@organization.org" autocomplete="email">
-  <div class="evidence-actions"><button class="evidence-button" id="evidenceBtn" type="button">↗ Fetch source & compare claims</button><span class="evidence-footnote">Only the URL is sent to the fetch service.</span></div>
+  <div class="evidence-actions"><button class="evidence-button" id="evidenceBtn" type="button">↗ Fetch pages & compare every claim</button><span class="evidence-footnote">Only these public URLs are sent. Your message stays in this browser.</span></div>
   <div class="evidence-status" id="evidenceStatus" role="status" aria-live="polite" hidden></div>
   <div class="evidence-output" id="evidenceOutput" hidden aria-live="polite"></div>
   <p class="evidence-caveat">Important: supplying a URL does not authenticate the website. A match means wording was found on that page—not that the page is official, current, or trustworthy.</p>
