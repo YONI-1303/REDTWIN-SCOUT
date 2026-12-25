@@ -122,7 +122,7 @@
 <header class="topbar"><div class="crumb">OFFER INTELLIGENCE <span>›</span> <b>INVESTIGATE</b></div><div class="topstatus"><span class="dot"></span> LOCAL ANALYSIS <span class="divider"></span> NO ACCOUNT REQUIRED</div><button class="mobilemenu" id="mobileMenu" hidden>☰</button></header>
 <div class="content">
 <section class="hero"><div class="herotext"><div class="eyebrow">✦ AI-ASSISTED TRUST & SAFETY</div><h1>Before you say <em>yes.</em><br>Know what you're saying yes to.</h1><p>Check opportunities, jobs, internships, scholarships, competitions, courses, grants, events, deals, messages and suspicious links. Get clear warning signs—not a blind yes or no.</p><div class="heropills"><span>✓ Explainable signals</span><span>◉ Privacy-first</span><span>↯ Fast checks</span></div></div><div class="heroart"><div class="orbit"></div><div class="orbit two"></div><div class="heroShield">⬡</div><span class="satdot one"></span><span class="satdot two"></span><div class="artlabel">VERIFY / BEFORE / TRUST</div></div><div class="heroindex">01 / 03</div></section>
-<div class="privacy"><div class="privacyicon">▣</div><div><strong>Your text stays on this device.</strong><p>This demo analyzes pasted content in your browser. It does not upload your message or store documents on a server.</p></div><span class="pill mint">LOCAL-FIRST</span></div>
+<div class="privacy"><div class="privacyicon">▣</div><div><strong>Your message stays in your browser.</strong><p>Local scans never upload pasted text. The optional evidence check sends only the public source URL you enter; page comparison happens in your browser. No message or fetched page is stored by OfferShield.</p></div><span class="pill mint">LOCAL-FIRST</span></div>
 <div class="sectionhead"><div><div class="eyebrow">01 / START HERE</div><h2>What would you like to check?</h2><p>Paste a message, inspect a link, or load a text file. You choose what to analyze.</p></div><span class="pill">10 CATEGORIES + AUTO DETECT</span></div>
 <div class="categorystrip" id="categoryStrip"></div>
 <div class="workspacegrid">
@@ -136,6 +136,19 @@
  <div class="inputfoot"><span id="charCount">0 / 12,000 characters</span><label class="uploadlink">↑ Add text file<input id="file" type="file" accept=".txt,.md,.csv,.eml,.html,text/*" hidden></label></div>
  <div class="actions"><button class="scanbtn" id="scanBtn" disabled>◎ Analyze with OfferShield　→</button><button class="clearbtn" id="clearBtn">Clear</button></div>
  <div class="demos"><label>TRY A SAMPLE</label><button data-sample="0">Remote job message →</button><button data-sample="1">Student hackathon →</button><button data-sample="2">Course certificate →</button><button data-sample="3">Apartment rental →</button><button data-sample="4">Scholarship →</button></div>
+
+ <div class="evidence-box" id="evidenceBox">
+  <div class="evidence-title-row"><div><div class="evidence-kicker">OPTIONAL / LIVE SOURCE CHECK</div><h4>Compare the offer with a published page</h4><p>Paste a public page you believe belongs to the organization. OfferShield fetches that page, then compares the claims locally.</p></div><span class="pill mint">EVIDENCE ENGINE v1</span></div>
+  <label class="evidence-label" for="evidenceUrl">PUBLIC SOURCE PAGE URL</label>
+  <input class="evidence-input" id="evidenceUrl" type="url" inputmode="url" placeholder="https://organization.org/programme-or-opportunity" autocomplete="url">
+  <label class="evidence-label" for="evidenceEmail">SENDER EMAIL (OPTIONAL)</label>
+  <input class="evidence-input" id="evidenceEmail" type="email" inputmode="email" placeholder="name@organization.org" autocomplete="email">
+  <div class="evidence-actions"><button class="evidence-button" id="evidenceBtn" type="button">↗ Fetch source & compare claims</button><span class="evidence-footnote">Only the URL is sent to the fetch service.</span></div>
+  <div class="evidence-status" id="evidenceStatus" role="status" aria-live="polite" hidden></div>
+  <div class="evidence-output" id="evidenceOutput" hidden aria-live="polite"></div>
+  <p class="evidence-caveat">Important: supplying a URL does not authenticate the website. A match means wording was found on that page—not that the page is official, current, or trustworthy.</p>
+ </div>
+
 </section>
 <section class="panel resultpanel" id="resultPanel">
  <div class="empty" id="empty">
@@ -154,7 +167,7 @@
  <div class="sectionhead"><div><div class="eyebrow">03 / HOW TO USE IT</div><h2>Signals are clues, not verdicts.</h2><p>OfferShield helps you decide what to verify next. It never replaces your own checks.</p></div></div>
  <div class="howgrid">
   <article class="howcard"><div class="howicon">∿</div><b>Language pattern model</b><p>A compact logistic-regression classifier scores patterns such as pressure, guaranteed outcomes, unusual payment requests and credential collection.</p></article>
-  <article class="howcard"><div class="howicon">↗</div><b>URL structure checks</b><p>Inspects link structure, shorteners, punycode, insecure HTTP and selected impersonation patterns. It does not fetch or certify pages.</p></article>
+  <article class="howcard"><div class="howicon">↗</div><b>URL structure checks</b><p>Local link checks inspect URL structure. The optional Evidence Engine fetches a public page you supply and compares its published wording; it does not certify domain ownership.</p></article>
   <article class="howcard"><div class="howicon">✓</div><b>Explainable rule layer</b><p>Rules highlight high-impact signals and balance them with context such as eligibility, published terms and no-fee statements.</p></article>
  </div>
 </section>
@@ -238,7 +251,7 @@ try{const saved=JSON.parse(localStorage.getItem("offershield-history")||"[]");if
   const cards = document.querySelectorAll(".howgrid .howcard");
   const details = [
     "The model looks for wording patterns such as urgency, upfront fees, guaranteed outcomes and requests for sensitive credentials. Its training examples are synthetic, so treat the result as a research signal—not a confirmed fraud finding.",
-    "The local URL check looks at visible structure, including insecure HTTP, shortened links, punycode, raw IP addresses and selected impersonation patterns. It does not open the site, inspect its contents or verify who owns the domain.",
+    "The local URL check inspects visible URL structure. The optional Evidence Engine can fetch a public page you provide and compare its published wording with the message, but it cannot independently authenticate page ownership.",
     "The rule layer explains why a warning appeared and suggests practical checks. Positive details can add context, but they do not cancel a serious warning or prove that an organization is genuine."
   ];
   cards.forEach((card,index)=>{
@@ -262,6 +275,138 @@ try{const saved=JSON.parse(localStorage.getItem("offershield-history")||"[]");if
     card.appendChild(detail);
     card.appendChild(toggle);
   });
+})();
+</script>
+
+
+<script>
+(function(){
+ "use strict";
+ var $=function(id){return document.getElementById(id);};
+ function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+ function sentences(t){return String(t||"").replace(/\r/g,"").split(/\n+|(?<=[.!?])\s+/).map(function(x){return x.trim();}).filter(Boolean);}
+ function findLine(t,re){var a=sentences(t);for(var i=0;i<a.length;i++){if(re.test(a[i]))return a[i].slice(0,600);}return "";}
+ var monthNames={jan:1,january:1,feb:2,february:2,mar:3,march:3,apr:4,april:4,may:5,jun:6,june:6,jul:7,july:7,aug:8,august:8,sep:9,sept:9,september:9,oct:10,october:10,nov:11,november:11,dec:12,december:12};
+ function dates(t){
+  var out=[],m,s=String(t||"");
+  var iso=/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/g;
+  while((m=iso.exec(s))!==null)out.push(m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0"));
+  var slash=/\b(20\d{2})\/(\d{1,2})\/(\d{1,2})\b/g;
+  while((m=slash.exec(s))!==null)out.push(m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0"));
+  var names="January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec";
+  var a=new RegExp("\\b("+names+")\\s+(\\d{1,2})(?:st|nd|rd|th)?[,]?\\s+(20\\d{2})\\b","gi");
+  while((m=a.exec(s))!==null){var mm=monthNames[m[1].toLowerCase()];out.push(m[3]+"-"+String(mm).padStart(2,"0")+"-"+String(m[2]).padStart(2,"0"));}
+  var b=new RegExp("\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+("+names+")[,]?\\s+(20\\d{2})\\b","gi");
+  while((m=b.exec(s))!==null){var nn=monthNames[m[2].toLowerCase()];out.push(m[3]+"-"+String(nn).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0"));}
+  return Array.from(new Set(out));
+ }
+ function amounts(t){var s=String(t||""),out=[],m;var re=/(?:\$|USD\s*|ETB\s*|EUR\s*|GBP\s*)(\d[\d,]*(?:\.\d{1,2})?)/gi;while((m=re.exec(s))!==null)out.push(m[1].replace(/,/g,""));return Array.from(new Set(out));}
+ function overlap(a,b){
+  var stop=new Set(["the","and","for","from","with","that","this","must","are","is","to","of","in","on","a","an","or","by","be","all","who","will","shall","may","applicants","applicant"]);
+  var tok=function(x){return String(x||"").toLowerCase().match(/[a-z0-9]+/g)||[];};
+  var aa=Array.from(new Set(tok(a).filter(function(x){return x.length>2&&!stop.has(x);})));
+  var bb=new Set(tok(b).filter(function(x){return x.length>2&&!stop.has(x);}));
+  if(!aa.length)return 0;return aa.filter(function(x){return bb.has(x);}).length/aa.length;
+ }
+ function makeItem(label,claim,source,status,explanation){return {label:label,claim:claim,source:source,status:status,explanation:explanation};}
+ function compare(message,page,email,sourceHost){
+  var items=[],deadline=/\b(deadline|submit by|apply by|applications? close|closing date|due date|last date to apply|last day to apply)\b/i;
+  var fee=/\b(application fee|registration fee|participation fee|processing fee|no fee|free to apply|fee|fees|payment|pay to apply|cost to apply)\b/i;
+  var elig=/\b(eligib|applicants? must|must be aged|must be age|ages?\s*\d|age range|students? from|open to|grade\s*\d|citizens?|residents?|enrolled|currently studying)\b/i;
+  var award=/\b(scholarship|prize|award|funding|grant|stipend|cash reward|salary|bursary)\b/i;
+  var cert=/\b(certificate|certification|credential|certificate of participation)\b/i;
+  var mc,sc,md,sd,ma,sa;
+  mc=findLine(message,deadline);
+  if(mc){
+   sc=findLine(page,deadline);md=dates(mc);sd=dates(sc);
+   if(!sc)items.push(makeItem("Application deadline",mc,"No matching deadline statement was found on the supplied page.","notfound","The source page may omit the deadline or describe it using different wording."));
+   else if(md.length&&sd.some(function(x){return md.indexOf(x)>=0;}))items.push(makeItem("Application deadline",mc,sc,"supported","The same calendar date appears in both statements."));
+   else if(md.length&&sd.length)items.push(makeItem("Application deadline",mc,sc,"conflict","The message and source page show different dates in deadline-related statements. Check whether they refer to different milestones."));
+   else items.push(makeItem("Application deadline",mc,sc,"review","A deadline-related statement exists on both sides, but the date could not be compared reliably."));
+  }
+  mc=findLine(message,fee);
+  if(mc){
+   sc=findLine(page,fee);var mFree=/\b(free|no fee|without (?:an )?application fee)\b/i.test(mc),sFree=/\b(free|no fee|without (?:an )?application fee)\b/i.test(sc);
+   ma=amounts(mc);sa=amounts(sc);
+   if(!sc)items.push(makeItem("Application fee / cost",mc,"No fee statement was found on the supplied page.","notfound","The page may list fees elsewhere or use different wording."));
+   else if(mFree&&sFree)items.push(makeItem("Application fee / cost",mc,sc,"supported","Both statements describe the application as free or fee-free."));
+   else if((mFree&&!sFree)||(!mFree&&sFree))items.push(makeItem("Application fee / cost",mc,sc,"conflict","The message and source page appear to disagree about whether a fee is required."));
+   else if(ma.length&&sa.length&&ma.some(function(x){return sa.indexOf(x)>=0;}))items.push(makeItem("Application fee / cost",mc,sc,"supported","The same amount appears in both fee-related statements."));
+   else if(ma.length&&sa.length)items.push(makeItem("Application fee / cost",mc,sc,"conflict","The fee-related amounts differ. Confirm currency, fee type and whether the statements describe the same charge."));
+   else items.push(makeItem("Application fee / cost",mc,sc,"review","Fee-related wording was found on the page, but the exact cost could not be matched."));
+  }
+  mc=findLine(message,elig);
+  if(mc){
+   sc=findLine(page,elig);var mn=(mc.match(/\b\d{1,2}\b/g)||[]),sn=(sc.match(/\b\d{1,2}\b/g)||[]),ov=overlap(mc,sc);
+   if(!sc)items.push(makeItem("Eligibility / requirements",mc,"No matching eligibility statement was found on the supplied page.","notfound","Check the full eligibility guide and country, age, grade or enrollment requirements."));
+   else if(mn.length&&sn.length&&!mn.some(function(x){return sn.indexOf(x)>=0;})&&/(age|aged|grade|year|years old)/i.test(mc+" "+sc))items.push(makeItem("Eligibility / requirements",mc,sc,"conflict","Numeric age or grade requirements differ in these excerpts. Check the complete rules."));
+   else if(ov>=0.35)items.push(makeItem("Eligibility / requirements",mc,sc,"supported","Several key terms from the stated requirements also appear on the supplied page."));
+   else items.push(makeItem("Eligibility / requirements",mc,sc,"review","The page contains eligibility wording, but it does not closely match the message. Review the full requirements."));
+  }
+  mc=findLine(message,award);
+  if(mc){
+   sc=findLine(page,award);ma=amounts(mc);sa=amounts(sc);
+   if(!sc)items.push(makeItem("Prize / funding / benefits",mc,"No matching award or benefit statement was found on the supplied page.","notfound","The source may describe awards on another page or in a separate rules document."));
+   else if(ma.length&&sa.length&&ma.some(function(x){return sa.indexOf(x)>=0;}))items.push(makeItem("Prize / funding / benefits",mc,sc,"supported","The same amount appears in both award-related statements."));
+   else if(ma.length&&sa.length)items.push(makeItem("Prize / funding / benefits",mc,sc,"review","Award amounts differ; they may describe different prize tiers or funding components. Manual review is required."));
+   else if(overlap(mc,sc)>=0.35)items.push(makeItem("Prize / funding / benefits",mc,sc,"supported","The source contains closely matching award-related wording."));
+   else items.push(makeItem("Prize / funding / benefits",mc,sc,"review","Award-related wording exists, but the claim did not match closely enough for a supported result."));
+  }
+  mc=findLine(message,cert);
+  if(mc){
+   sc=findLine(page,cert);
+   if(!sc)items.push(makeItem("Certificate claim",mc,"No certificate statement was found on the supplied page.","notfound","Absence of a statement is not proof that no certificate is offered."));
+   else if(/\b(no certificate|certificate is not|does not provide a certificate|without certification)\b/i.test(sc))items.push(makeItem("Certificate claim",mc,sc,"conflict","The source page appears to contradict the certificate claim."));
+   else items.push(makeItem("Certificate claim",mc,sc,"supported","A certificate-related statement appears on the supplied page; check who issues it and the exact conditions."));
+  }
+  if(email&&email.indexOf("@")>0){
+   var sender=email.split("@").pop().trim().toLowerCase().replace(/^www\./,"");
+   var src=String(sourceHost||"").toLowerCase().replace(/^www\./,"");
+   var match=sender===src||sender.endsWith("."+src)||src.endsWith("."+sender);
+   var personal=/^(gmail\.com|yahoo\.[a-z.]+|outlook\.com|hotmail\.com|icloud\.com|proton\.me)$/i.test(sender);
+   if(match)items.push(makeItem("Sender / source domain",email,sourceHost,"supported","The sender domain and supplied source host share a domain suffix. This does not prove sender identity."));
+   else items.push(makeItem("Sender / source domain",email,sourceHost,"conflict","The sender domain differs from the supplied source host"+(personal?" and appears to be a personal email provider.":"")+" This is a reason to verify independently, not proof of fraud."));
+  }
+  return items;
+ }
+ function statusLabel(s){return s==="supported"?"SUPPORTED":s==="conflict"?"CONFLICT":s==="notfound"?"NOT FOUND":"NEEDS REVIEW";}
+ function render(data,items){
+  var box=$("evidenceOutput"),counts={supported:0,conflict:0,notfound:0,review:0};items.forEach(function(x){counts[x.status]++;});
+  var title=data.title||data.hostname||"Fetched source page";
+  var cards=items.map(function(x){
+   return '<article class="evidence-item"><div class="evidence-item-top"><b>'+esc(x.label)+'</b><span class="evidence-badge '+esc(x.status)+'">'+statusLabel(x.status)+'</span></div><p><b>Claim in message:</b> '+esc(x.claim)+'</p><p><b>Supplied page:</b></p><blockquote>'+esc(x.source)+'</blockquote><p>'+esc(x.explanation)+'</p></article>';
+  }).join("");
+  box.innerHTML='<div class="evidence-source-card"><div class="evidence-source-top"><span>USER-SUPPLIED SOURCE PAGE</span><span>'+esc(data.contentType||"PUBLIC PAGE")+'</span></div><strong>'+esc(title)+'</strong><a href="'+esc(data.url)+'" target="_blank" rel="noopener noreferrer">'+esc(data.url)+' ↗</a><p>Fetched '+esc(new Date(data.fetchedAt).toLocaleString())+' · '+esc(data.hostname)+' · '+Number(data.characters||0).toLocaleString()+' characters extracted. This host has not been independently authenticated as the organization\\'s official domain.</p></div>'+
+   '<div class="evidence-summary"><span class="evidence-count good">'+counts.supported+' SUPPORTED</span><span class="evidence-count bad">'+counts.conflict+' CONFLICTS</span><span class="evidence-count review">'+(counts.notfound+counts.review)+' UNCONFIRMED</span></div>'+
+   (cards||'<div class="evidence-empty">No deadline, fee, eligibility, award, certificate or sender-domain claim was detected in the pasted message. Try including the full offer details.</div>')+
+   '<button type="button" class="evidence-export" id="evidenceExport">↓ Download evidence note</button>';
+  box.hidden=false;$("evidenceExport").onclick=function(){exportEvidence(data,items);};
+ }
+ function exportEvidence(data,items){
+  var lines=["OFFERSHIELD EVIDENCE NOTE","","Source URL: "+data.url,"Source host (user-supplied): "+data.hostname,"Page title: "+(data.title||""),"Fetched at: "+data.fetchedAt,"","IMPORTANT: The source URL was supplied by the user and has not been independently authenticated as the organization's official domain. Phrase matches are not proof of legitimacy.",""];
+  items.forEach(function(x){lines.push(x.label+" — "+statusLabel(x.status),"Message claim: "+x.claim,"Page excerpt: "+x.source,"Reason: "+x.explanation,"");});
+  if(!items.length)lines.push("No supported claim categories were detected.");
+  var blob=new Blob([lines.join("\n")],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="OfferShield-evidence-note.txt";a.click();URL.revokeObjectURL(a.href);
+ }
+ function setStatus(message,type){var el=$("evidenceStatus");el.textContent=message;el.className="evidence-status "+(type||"");el.hidden=false;}
+ $("evidenceBtn").addEventListener("click",async function(){
+  var message=$("input").value.trim(),url=$("evidenceUrl").value.trim(),email=$("evidenceEmail").value.trim();
+  $("evidenceOutput").hidden=true;
+  if(!message){setStatus("Paste the offer or message into the main scanner first.","error");return;}
+  if(!url){setStatus("Enter the public source page URL you want to compare.","error");return;}
+  if(url.length>2048){setStatus("That URL is too long. Use a shorter public page URL.","error");return;}
+  try{var u=new URL(url);if(u.protocol!=="https:"){setStatus("For safety, the Evidence Engine only fetches HTTPS pages.","error");return;}if(u.username||u.password){setStatus("Remove embedded login details from the URL. Sign-in pages cannot be checked.","error");return;}}
+  catch(e){setStatus("Enter a complete valid HTTPS URL, including the domain.","error");return;}
+  var btn=$("evidenceBtn");btn.disabled=true;btn.textContent="Fetching public page…";setStatus("Fetching the page you supplied. Your pasted offer text remains in this browser.","");
+  try{
+   var response=await fetch("/api/evidence",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:url})});
+   var body=await response.json();
+   if(!response.ok||!body.success)throw new Error(body.error||"The source page could not be fetched.");
+   var items=compare(message,body.text,email,body.hostname);
+   render(body,items);setStatus("Source page fetched. Review each excerpt and status; unresolved claims still need manual checking.","success");
+  }catch(err){setStatus(err&&err.message?err.message:"The source page could not be checked. Try another public HTTPS page.","error");}
+  finally{btn.disabled=false;btn.textContent="↗ Fetch source & compare claims";}
+ });
 })();
 </script>
 
