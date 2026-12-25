@@ -12,8 +12,8 @@ type Category = "Auto detect" | "Jobs & internships" | "Scholarships & education
 type Scan = { id:number; title:string; category:string; score:number; band:string; host:string; date:string; text:string; reasons:string[]; positives:string[]; url:string; checks:string[]; modelScore:number; };
 type FeatureKey = "fee"|"urgency"|"guaranteed"|"sensitive"|"private_chat"|"free_email"|"shortener"|"unrealistic_reward"|"vague_agent"|"no_official"|"credential"|"professional_detail"|"eligibility"|"official_org"|"no_fee"|"crypto_giftcard"|"secrecy"|"high_salary"|"interview"|"clear_terms";
 const FEATURE_KEYS:FeatureKey[]=["fee","urgency","guaranteed","sensitive","private_chat","free_email","shortener","unrealistic_reward","vague_agent","no_official","credential","professional_detail","eligibility","official_org","no_fee","crypto_giftcard","secrecy","high_salary","interview","clear_terms"];
-const MODEL_WEIGHTS=[0.8354,3.0105,1.8358,2.3397,0.9592,0.2877,0.0004,2.1213,0.0964,2.6181,1.5806,-0.4215,-1.2412,-0.33,-0.6592,2.0864,2.1944,1.2862,0.0791,-1.4794];
-const MODEL_BIAS=-1.5413;
+const MODEL_WEIGHTS=[0.9605,2.7653,1.8667,1.901,0.9019,0,0.0068,2.0288,-0.0348,3.16,1.3994,-0.626,-1.1945,-0.7285,-0.1177,2.2704,2.0304,1.2671,0.2339,-1.2733];
+const MODEL_BIAS=-1.4722;
 const CATEGORIES:Category[]=["Auto detect","Jobs & internships","Scholarships & education","Hackathons & competitions","Grants & funding","Events & communities","Courses & certificates","Deals & marketplaces","Housing & services","Account & security alerts","Other"];
 const PATTERNS:Record<FeatureKey,RegExp[]> = {
  fee:[/\bpay\b.{0,28}\b(fee|deposit|charge|processing|registration|transfer)\b/i,/\b(application|registration|processing|placement)\s+fee\b/i,/\bdeposit\s+(now|today|to secure|to activate)\b/i,/የምዝገባ ክፍያ|ይክፈሉ/i],
@@ -99,7 +99,6 @@ function analyse(raw:string,chosen:Category):Scan{
  const features={} as Record<FeatureKey,number>;
  for(const k of FEATURE_KEYS){
   let yes=PATTERNS[k].some(p=>p.test(text));
-  if(k==="fee"&&PATTERNS.no_fee.some(p=>p.test(text)))yes=false;
   if(k==="high_salary"&&/no experience/.test(text.toLowerCase())&&/salary|income|earn/.test(text.toLowerCase()))yes=true;
   features[k]=yes?1:0;
   if(yes)matched.push(k);
@@ -147,7 +146,8 @@ export default function Home(){
  const samples=useMemo(()=>SAMPLES,[ ]);
  function runScan(value=input,cat=category){
   if(!value.trim())return;
-  const next=analyse(value,cat);setScan(next);setHistory(prev=>{const updated=[next,...prev.filter(x=>x.id!==next.id)].slice(0,8);try{localStorage.setItem("offershield-history",JSON.stringify(updated));}catch{}return updated;});
+  const prepared=mode==="link"&&!/https?:\\/\\//i.test(value)&&/^[a-z0-9.-]+\\.[a-z]{2,}(?:\\/[^\\s]*)?$/i.test(value.trim())?"https://"+value.trim():value;
+  const next=analyse(prepared,cat);setScan(next);setHistory(prev=>{const updated=[next,...prev.filter(x=>x.id!==next.id)].slice(0,8);try{localStorage.setItem("offershield-history",JSON.stringify(updated));}catch{}return updated;});
  }
  async function onFile(file?:File){
   if(!file)return;
