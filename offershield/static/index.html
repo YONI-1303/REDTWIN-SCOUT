@@ -346,10 +346,11 @@ try{const saved=JSON.parse(localStorage.getItem("offershield-history")||"[]");if
   var s=x.toLowerCase();
   if(/deadline|due date|submit by|apply by|closing date|opens on/.test(s))return "DATES & TIMELINES";
   if(/fee|payment|pay|cost|free|deposit|refund/.test(s))return "FEES & PAYMENTS";
-  if(/eligible|eligibility|age|aged|grade|citizen|resident|student|applicant|requirement/.test(s))return "ELIGIBILITY";
+  if(/eligible|eligibility|age|aged|under\s+\d|grade|citizen|resident|parent|guardian|consent|requirement/.test(s))return "ELIGIBILITY & SAFEGUARDING";
+  if(/team|group|individual|solo|participant|member/.test(s))return "PARTICIPATION & TEAMS";
+  if(/student|applicant/.test(s))return "ELIGIBILITY";
   if(/prize|award|scholarship|grant|funding|stipend|salary|benefit|reward/.test(s))return "PRIZES & BENEFITS";
   if(/certificate|certification|credential/.test(s))return "CERTIFICATES";
-  if(/team|group|individual|solo|participant|member/.test(s))return "PARTICIPATION & TEAMS";
   if(/online|virtual|remote|onsite|venue|location|country|city|travel/.test(s))return "FORMAT & LOCATION";
   if(/hour|minute|day|week|month|duration|session|schedule|timezone/.test(s))return "SCHEDULE & DURATION";
   if(/submit|submission|apply|application|register|registration|form|project/.test(s))return "APPLICATION & SUBMISSION";
