@@ -16,7 +16,7 @@ function breakdown(row:Candidate){
  const total=diffs.reduce((a,b)=>a+b.contribution,0);return diffs.map(x=>({...x,share:total?x.contribution/total*100:0}));
 }
 function download(name:string,content:string,type="text/plain"){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
-function csv(rows:any[]){if(!rows.length)return "";const keys=Object.keys(rows[0]);const q=(v:any)=>{const s=String(v??"");return /[",\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;};return [keys.join(","),...rows.map(r=>keys.map(k=>q(r[k])).join(","))].join("\n");}
+function csv(rows:readonly any[]){if(!rows.length)return "";const keys=Object.keys(rows[0]);const q=(v:any)=>{const s=String(v??"");return /[",\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;};return [keys.join(","),...rows.map(r=>keys.map(k=>q(r[k])).join(","))].join("\n");}
 function Pill({children,tone="muted"}:{children:React.ReactNode;tone?:string}){return <span className={"pill "+tone}>{children}</span>}
 function Metric({label,value,note,icon:Icon}:any){return <div className="metric-card"><div className="metric-head"><span>{label}</span><Icon size={16}/></div><div className="metric-value">{value}</div><div className="metric-note">{note}</div></div>}
 function SectionHeader({eyebrow,title,description,aside}:{eyebrow:string;title:string;description:string;aside?:React.ReactNode}){return <div className="section-header"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{description}</p></div>{aside}</div>}
