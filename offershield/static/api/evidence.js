@@ -1,7 +1,7 @@
 const https=require("node:https");
 const dns=require("node:dns").promises;
 const net=require("node:net");
-const MAX_BYTES=1500000,MAX_CHARS=45000,MAX_PAGES=5,MAX_REDIRECTS=3,RATE_WINDOW=60000,RATE_LIMIT=8;
+const MAX_BYTES=1500000,MAX_CHARS=45000,MAX_PAGES=5,MAX_REDIRECTS=3,RATE_WINDOW=60000,RATE_LIMIT=30;
 const hits=new Map();
 function isPublicIp(ip){
  const family=net.isIP(ip);
@@ -81,18 +81,22 @@ function toPageText(html){
  .replace(/<(br|\/p|\/div|\/li|\/h[1-6]|\/tr|\/section|\/article)\b[^>]*>/gi,"\n")
  .replace(/<[^>]+>/g," ")).replace(/[ \t\f\v]+/g," ").replace(/\n[ \t]+/g,"\n").replace(/\n{3,}/g,"\n\n").trim().slice(0,MAX_CHARS);
 }
-function clientKey(req){return String(req.headers["x-forwarded-for"]||"").split(",")[0].trim()||"unknown";}
+function clientKey(req){const real=String(req.headers["x-real-ip"]||"").trim();const forwarded=String(req.headers["x-forwarded-for"]||"").split(",")[0].trim();return real||forwarded||"unknown";}
 module.exports=async function handler(req,res){
  res.setHeader("Cache-Control","no-store, max-age=0");res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","no-referrer");
  if(req.method!=="POST"){res.setHeader("Allow","POST");return res.status(405).json({success:false,error:"Use POST to fetch public source pages."});}
- const key=clientKey(req),now=Date.now(),recent=(hits.get(key)||[]).filter(t=>now-t<RATE_WINDOW);
- if(recent.length>=RATE_LIMIT)return res.status(429).json({success:false,error:"Too many checks from this connection. Try again later."});
- recent.push(now);hits.set(key,recent);
- if(hits.size>3000)for(const [k,v] of hits)if(!v.length||now-v[v.length-1]>RATE_WINDOW)hits.delete(k);
  let body=req.body;if(typeof body==="string"){try{body=JSON.parse(body);}catch(_){body=null;}}
  let urls=body&&Array.isArray(body.urls)?body.urls:(body&&typeof body.url==="string"?[body.url]:[]);
  urls=Array.from(new Set(urls.filter(u=>typeof u==="string").map(u=>u.trim()).filter(Boolean)));
  if(!urls.length||urls.length>MAX_PAGES||urls.some(u=>u.length>2048))return res.status(400).json({success:false,error:"Provide between one and five public HTTPS page URLs, each under 2,048 characters."});
+ const key=clientKey(req),now=Date.now(),recent=(hits.get(key)||[]).filter(t=>now-t<RATE_WINDOW);
+ if(recent.length>=RATE_LIMIT){
+  const retryAfterSeconds=Math.max(1,Math.ceil((recent[0]+RATE_WINDOW-now)/1000));
+  res.setHeader("Retry-After",String(retryAfterSeconds));
+  return res.status(429).json({success:false,error:"You've reached the temporary source-check limit.",retryAfterSeconds,limit:RATE_LIMIT,windowSeconds:60});
+ }
+ recent.push(now);hits.set(key,recent);
+ if(hits.size>3000)for(const [k,v] of hits)if(!v.length||now-v[v.length-1]>RATE_WINDOW)hits.delete(k);
  const results=await Promise.all(urls.map(async raw=>{
   try{
    const page=await fetchPage(new URL(raw).href,0),titleMatch=page.body.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);

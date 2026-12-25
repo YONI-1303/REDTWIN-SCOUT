@@ -443,7 +443,7 @@ try{const saved=JSON.parse(localStorage.getItem("offershield-history")||"[]");if
   var btn=$("evidenceBtn");btn.disabled=true;btn.textContent="Fetching pages & comparing claims…";setStatus("Reading the supplied pages. Your message stays in this browser.","");
   try{
    var response=await fetch("/api/evidence",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({urls:urls})}),body=await response.json();
-   if(!response.ok||!body.success)throw new Error(body.error||"The source pages could not be fetched.");
+   if(!response.ok||!body.success){var errorMessage=body.error||"The source pages could not be fetched.";if(response.status===429&&body.retryAfterSeconds)errorMessage+=" Try again in about "+body.retryAfterSeconds+" seconds.";throw new Error(errorMessage);}
    var result=compare(message,body.sources,email,org);render(body,result);setStatus("Comparison finished. Inspect every statement, excerpt and unresolved match manually.","success");
   }catch(e){setStatus(e&&e.message?e.message:"Could not check those source pages.","error");}
   finally{btn.disabled=false;btn.textContent="↗ Fetch pages & compare every claim";}
