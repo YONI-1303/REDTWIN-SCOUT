@@ -141,6 +141,9 @@
   <div class="evidence-title-row"><div><div class="evidence-kicker">OPTIONAL / LIVE SOURCE CHECK</div><h4>Compare the offer with a published page</h4><p>Paste a public page you believe belongs to the organization. OfferShield fetches that page, then compares the claims locally.</p></div><span class="pill mint">EVIDENCE ENGINE v1</span></div>
   <label class="evidence-label" for="evidenceUrl">PUBLIC SOURCE PAGE URL</label>
   <input class="evidence-input" id="evidenceUrl" type="url" inputmode="url" placeholder="https://organization.org/programme-or-opportunity" autocomplete="url">
+  <label class="evidence-label" for="evidenceOrg">CLAIMED ORGANIZATION NAME (OPTIONAL)</label>
+  <input class="evidence-input" id="evidenceOrg" type="text" maxlength="100" placeholder="Example: Example University" autocomplete="organization">
+  <p class="evidence-footnote">Checks whether the name appears in the supplied page; this does not authenticate the organization.</p>
   <label class="evidence-label" for="evidenceEmail">SENDER EMAIL (OPTIONAL)</label>
   <input class="evidence-input" id="evidenceEmail" type="email" inputmode="email" placeholder="name@organization.org" autocomplete="email">
   <div class="evidence-actions"><button class="evidence-button" id="evidenceBtn" type="button">↗ Fetch source & compare claims</button><span class="evidence-footnote">Only the URL is sent to the fetch service.</span></div>
@@ -309,7 +312,7 @@ try{const saved=JSON.parse(localStorage.getItem("offershield-history")||"[]");if
   if(!aa.length)return 0;return aa.filter(function(x){return bb.has(x);}).length/aa.length;
  }
  function makeItem(label,claim,source,status,explanation){return {label:label,claim:claim,source:source,status:status,explanation:explanation};}
- function compare(message,page,email,sourceHost){
+ function compare(message,page,email,sourceHost,organization){
   var items=[],deadline=/\b(deadline|submit by|apply by|applications? close|closing date|due date|last date to apply|last day to apply)\b/i;
   var fee=/\b(application fee|registration fee|participation fee|processing fee|no fee|free to apply|fee|fees|payment|pay to apply|cost to apply)\b/i;
   var elig=/\b(eligib|applicants? must|must be aged|must be age|ages?\s*\d|age range|students? from|open to|grade\s*\d|citizens?|residents?|enrolled|currently studying)\b/i;
@@ -359,6 +362,15 @@ try{const saved=JSON.parse(localStorage.getItem("offershield-history")||"[]");if
    else if(/\b(no certificate|certificate is not|does not provide a certificate|without certification)\b/i.test(sc))items.push(makeItem("Certificate claim",mc,sc,"conflict","The source page appears to contradict the certificate claim."));
    else items.push(makeItem("Certificate claim",mc,sc,"supported","A certificate-related statement appears on the supplied page; check who issues it and the exact conditions."));
   }
+  if(organization){
+   var orgNeedle=organization.trim().toLowerCase(),orgIndex=String(page||"").toLowerCase().indexOf(orgNeedle);
+   if(orgIndex>=0){
+    var orgExcerpt=String(page).slice(Math.max(0,orgIndex-90),Math.min(String(page).length,orgIndex+organization.length+120)).trim();
+    items.push(makeItem("Claimed organization name",organization,orgExcerpt,"supported","The exact organization name appears in the supplied page text. This is a text match only; it does not prove the website is controlled by that organization."));
+   }else{
+    items.push(makeItem("Claimed organization name",organization,"The claimed name was not found in the extracted page text.","notfound","The page may use a different legal name, or the source may not describe the organization you entered."));
+   }
+  }
   if(email&&email.indexOf("@")>0){
    var sender=email.split("@").pop().trim().toLowerCase().replace(/^www\./,"");
    var src=String(sourceHost||"").toLowerCase().replace(/^www\./,"");
@@ -390,7 +402,7 @@ try{const saved=JSON.parse(localStorage.getItem("offershield-history")||"[]");if
  }
  function setStatus(message,type){var el=$("evidenceStatus");el.textContent=message;el.className="evidence-status "+(type||"");el.hidden=false;}
  $("evidenceBtn").addEventListener("click",async function(){
-  var message=$("input").value.trim(),url=$("evidenceUrl").value.trim(),email=$("evidenceEmail").value.trim();
+  var message=$("input").value.trim(),url=$("evidenceUrl").value.trim(),email=$("evidenceEmail").value.trim(),organization=$("evidenceOrg").value.trim();
   $("evidenceOutput").hidden=true;
   if(!message){setStatus("Paste the offer or message into the main scanner first.","error");return;}
   if(!url){setStatus("Enter the public source page URL you want to compare.","error");return;}
@@ -402,7 +414,7 @@ try{const saved=JSON.parse(localStorage.getItem("offershield-history")||"[]");if
    var response=await fetch("/api/evidence",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:url})});
    var body=await response.json();
    if(!response.ok||!body.success)throw new Error(body.error||"The source page could not be fetched.");
-   var items=compare(message,body.text,email,body.hostname);
+   var items=compare(message,body.text,email,body.hostname,organization);
    render(body,items);setStatus("Source page fetched. Review each excerpt and status; unresolved claims still need manual checking.","success");
   }catch(err){setStatus(err&&err.message?err.message:"The source page could not be checked. Try another public HTTPS page.","error");}
   finally{btn.disabled=false;btn.textContent="↗ Fetch source & compare claims";}
