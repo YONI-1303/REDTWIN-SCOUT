@@ -105,6 +105,22 @@
 }
 </style>
 
+<style>
+.evidence-urls{height:auto;min-height:92px;resize:vertical;line-height:1.65}
+.evidence-source-list{display:grid;gap:7px}
+.evidence-source-mini{padding:9px 10px;border:1px solid #314950;background:#11232b;border-radius:5px}
+.evidence-source-mini b{display:block;color:#d8e9e6;font-size:8px;margin-bottom:4px}
+.evidence-source-mini a{color:#9adbbd;font-size:8px;overflow-wrap:anywhere;text-decoration:none}
+.evidence-source-mini small{display:block;color:#80999f;font:7px 'DM Mono',monospace;margin-top:5px}
+.evidence-coverage{padding:11px;border:1px solid #37514e;background:#122723;border-radius:6px}
+.evidence-coverage strong{display:block;color:#d9eee4;font-size:10px}
+.evidence-coverage p{font-size:8px;line-height:1.65;color:#9cb7ac;margin:5px 0 0}
+.evidence-item{scroll-margin-top:85px}
+.evidence-item .evidence-source-link{display:inline-block;margin-top:7px;color:#9bdcbc;font-size:8px;text-decoration:none;overflow-wrap:anywhere}
+.evidence-item .evidence-category{color:#7fa39e;font:7px 'DM Mono',monospace;letter-spacing:.08em}
+.evidence-item-top{align-items:flex-start}
+.evidence-count.neutral{color:#bdcbd0}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -138,7 +154,7 @@
  <div class="demos"><label>TRY A SAMPLE</label><button data-sample="0">Remote job message →</button><button data-sample="1">Student hackathon →</button><button data-sample="2">Course certificate →</button><button data-sample="3">Apartment rental →</button><button data-sample="4">Scholarship →</button></div>
 
  <div class="evidence-box" id="evidenceBox">
-  <div class="evidence-title-row"><div><div class="evidence-kicker">OPTIONAL / LIVE SOURCE CHECK</div><h4>Compare the offer with a published page</h4><p>Add the pages that explain the opportunity: announcement, rules, FAQ, eligibility, prizes, fees, contact or application page. OfferShield compares the message against all supplied pages.</p></div><span class="pill mint">EVIDENCE ENGINE v1</span></div>
+  <div class="evidence-title-row"><div><div class="evidence-kicker">OPTIONAL / LIVE SOURCE CHECK</div><h4>Compare the offer with a published page</h4><p>Add the pages that explain the opportunity: announcement, rules, FAQ, eligibility, prizes, fees, contact or application page. OfferShield compares the message against all supplied pages.</p></div><span class="pill mint">EVIDENCE ENGINE v2</span></div>
   <label class="evidence-label" for="evidenceUrl">SOURCE PAGE URLS — UP TO 5, ONE PER LINE</label>
   <textarea class="evidence-input evidence-urls" id="evidenceUrl" rows="4" placeholder="https://organization.org/programme&#10;https://organization.org/rules&#10;https://organization.org/faq" spellcheck="false"></textarea>
   <label class="evidence-label" for="evidenceOrg">CLAIMED ORGANIZATION NAME (OPTIONAL)</label>
@@ -286,141 +302,152 @@ try{const saved=JSON.parse(localStorage.getItem("offershield-history")||"[]");if
 (function(){
  "use strict";
  var $=function(id){return document.getElementById(id);};
- function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
- function sentences(t){return String(t||"").replace(/\r/g,"").split(/\n+|(?<=[.!?])\s+/).map(function(x){return x.trim();}).filter(Boolean);}
- function findLine(t,re){var a=sentences(t);for(var i=0;i<a.length;i++){if(re.test(a[i]))return a[i].slice(0,600);}return "";}
- var monthNames={jan:1,january:1,feb:2,february:2,mar:3,march:3,apr:4,april:4,may:5,jun:6,june:6,jul:7,july:7,aug:8,august:8,sep:9,sept:9,september:9,oct:10,october:10,nov:11,november:11,dec:12,december:12};
- function dates(t){
-  var out=[],m,s=String(t||"");
-  var iso=/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/g;
-  while((m=iso.exec(s))!==null)out.push(m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0"));
-  var slash=/\b(20\d{2})\/(\d{1,2})\/(\d{1,2})\b/g;
-  while((m=slash.exec(s))!==null)out.push(m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0"));
-  var names="January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec";
-  var a=new RegExp("\\b("+names+")\\s+(\\d{1,2})(?:st|nd|rd|th)?[,]?\\s+(20\\d{2})\\b","gi");
-  while((m=a.exec(s))!==null){var mm=monthNames[m[1].toLowerCase()];out.push(m[3]+"-"+String(mm).padStart(2,"0")+"-"+String(m[2]).padStart(2,"0"));}
-  var b=new RegExp("\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+("+names+")[,]?\\s+(20\\d{2})\\b","gi");
-  while((m=b.exec(s))!==null){var nn=monthNames[m[2].toLowerCase()];out.push(m[3]+"-"+String(nn).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0"));}
+ var MAX_CLAIMS=40;
+ var STOP=new Set("the a an and or but if then to of in on at for from by with as is are was were be been it this that these those they them their we you your our who what when where why how can could should would may might must will do does did have has had not no into over under about after before during each every any all some more most many other same very just".split(" "));
+ var SYN={deadline:["due","closing","submit","submission","apply"],eligible:["eligibility","qualify","requirements"],fee:["fees","cost","payment","charge","paid","free"],prize:["award","reward","funding","grant"],award:["prize","reward","funding"],certificate:["certification","credential"],team:["teams","group","members"],online:["virtual","remote"],worldwide:["global","international"],apply:["application","submit","register"],organizer:["organization","host"],duration:["length","weeks","months","days"],location:["venue","place","country","city"]};
+ function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+ function clean(x){return String(x||"").replace(/\s+/g," ").trim();}
+ function splitClaims(x){
+  var out=[],seen=new Set();
+  String(x||"").replace(/\r/g,"").split(/\n+/).forEach(function(line){
+   line=line.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,"");
+   line.split(/(?<=[.!?])\s+|;\s+/).forEach(function(part){
+    var c=clean(part).replace(/^["“”']+|["“”']+$/g,""),key=c.toLowerCase().replace(/[^a-z0-9]+/g," ");
+    if(c.length>=7&&!seen.has(key)){seen.add(key);out.push(c.slice(0,650));}
+   });
+  });
+  return out;
+ }
+ function words(x){
+  return (String(x||"").toLowerCase().match(/[a-z0-9]+/g)||[]).map(function(w){
+   if(w.length>5&&w.endsWith("ies"))return w.slice(0,-3)+"y";
+   if(w.length>5&&w.endsWith("ing"))return w.slice(0,-3);
+   if(w.length>4&&w.endsWith("ed"))return w.slice(0,-2);
+   if(w.length>3&&w.endsWith("s"))return w.slice(0,-1);
+   return w;
+  }).filter(function(w){return w.length>1&&!STOP.has(w);});
+ }
+ function terms(x){
+  var out=[];words(x).forEach(function(w){out.push(w);(SYN[w]||[]).forEach(function(y){out.push(y);});});
   return Array.from(new Set(out));
  }
- function amounts(t){var s=String(t||""),out=[],m;var re=/(?:\$|USD\s*|ETB\s*|EUR\s*|GBP\s*)(\d[\d,]*(?:\.\d{1,2})?)/gi;while((m=re.exec(s))!==null)out.push(m[1].replace(/,/g,""));return Array.from(new Set(out));}
- function overlap(a,b){
-  var stop=new Set(["the","and","for","from","with","that","this","must","are","is","to","of","in","on","a","an","or","by","be","all","who","will","shall","may","applicants","applicant"]);
-  var tok=function(x){return String(x||"").toLowerCase().match(/[a-z0-9]+/g)||[];};
-  var aa=Array.from(new Set(tok(a).filter(function(x){return x.length>2&&!stop.has(x);})));
-  var bb=new Set(tok(b).filter(function(x){return x.length>2&&!stop.has(x);}));
-  if(!aa.length)return 0;return aa.filter(function(x){return bb.has(x);}).length/aa.length;
+ function similarity(a,b){
+  var aa=terms(a),bb=terms(b),set=new Set(bb);
+  if(!aa.length||!bb.length)return {score:0,coverage:0};
+  var same=aa.filter(function(w){return set.has(w);}).length;
+  return {score:(same/aa.length)*.72+(same/new Set(aa.concat(bb)).size)*.28,coverage:same/aa.length};
  }
- function makeItem(label,claim,source,status,explanation){return {label:label,claim:claim,source:source,status:status,explanation:explanation};}
- function compare(message,page,email,sourceHost,organization){
-  var items=[],deadline=/\b(deadline|submit by|apply by|applications? close|closing date|due date|last date to apply|last day to apply)\b/i;
-  var fee=/\b(application fee|registration fee|participation fee|processing fee|no fee|free to apply|fee|fees|payment|pay to apply|cost to apply)\b/i;
-  var elig=/\b(eligib|applicants? must|must be aged|must be age|ages?\s*\d|age range|students? from|open to|grade\s*\d|citizens?|residents?|enrolled|currently studying)\b/i;
-  var award=/\b(scholarship|prize|award|funding|grant|stipend|cash reward|salary|bursary)\b/i;
-  var cert=/\b(certificate|certification|credential|certificate of participation)\b/i;
-  var mc,sc,md,sd,ma,sa;
-  mc=findLine(message,deadline);
-  if(mc){
-   sc=findLine(page,deadline);md=dates(mc);sd=dates(sc);
-   if(!sc)items.push(makeItem("Application deadline",mc,"No matching deadline statement was found on the supplied page.","notfound","The source page may omit the deadline or describe it using different wording."));
-   else if(md.length&&sd.some(function(x){return md.indexOf(x)>=0;}))items.push(makeItem("Application deadline",mc,sc,"supported","The same calendar date appears in both statements."));
-   else if(md.length&&sd.length)items.push(makeItem("Application deadline",mc,sc,"conflict","The message and source page show different dates in deadline-related statements. Check whether they refer to different milestones."));
-   else items.push(makeItem("Application deadline",mc,sc,"review","A deadline-related statement exists on both sides, but the date could not be compared reliably."));
+ function segments(x){
+  var a=String(x||"").replace(/\r/g,"").split(/\n+|(?<=[.!?])\s+/).map(clean).filter(function(x){return x.length>=16;}),out=[];
+  for(var i=0;i<a.length;i++){out.push(a[i].slice(0,850));if(i+1<a.length&&a[i].length<350){var j=clean(a[i]+" "+a[i+1]);if(j.length<1000)out.push(j);}}
+  return out;
+ }
+ function kind(x){
+  var s=x.toLowerCase();
+  if(/deadline|due date|submit by|apply by|closing date|opens on/.test(s))return "DATES & TIMELINES";
+  if(/fee|payment|pay|cost|free|deposit|refund/.test(s))return "FEES & PAYMENTS";
+  if(/eligible|eligibility|age|aged|grade|citizen|resident|student|applicant|requirement/.test(s))return "ELIGIBILITY";
+  if(/prize|award|scholarship|grant|funding|stipend|salary|benefit|reward/.test(s))return "PRIZES & BENEFITS";
+  if(/certificate|certification|credential/.test(s))return "CERTIFICATES";
+  if(/team|group|individual|solo|participant|member/.test(s))return "PARTICIPATION & TEAMS";
+  if(/online|virtual|remote|onsite|venue|location|country|city|travel/.test(s))return "FORMAT & LOCATION";
+  if(/hour|minute|day|week|month|duration|session|schedule|timezone/.test(s))return "SCHEDULE & DURATION";
+  if(/submit|submission|apply|application|register|registration|form|project/.test(s))return "APPLICATION & SUBMISSION";
+  if(/organizer|organization|company|university|school|institution|host|official/.test(s))return "ORGANIZATION";
+  if(/email|contact|phone|address|support|website|domain/.test(s))return "CONTACT & LINKS";
+  if(/privacy|data|password|account|identity|consent/.test(s))return "DATA & PRIVACY";
+  if(/judge|judging|selection|interview|criteria|evaluation|finalist/.test(s))return "SELECTION & JUDGING";
+  if(/work|role|responsibilit|task|duty|experience|skill|employment|internship/.test(s))return "ROLE & RESPONSIBILITIES";
+  return "OTHER CLAIM";
+ }
+ function dates(x){
+  var s=String(x||""),out=[],m,iso=/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/g;
+  while((m=iso.exec(s)))out.push(m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0"));
+  var re=/\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})(?:st|nd|rd|th)?[,]?\s+(20\d{2})\b/gi;
+  while((m=re.exec(s))){var mo=new Date(m[1]+" 1, 2000").getMonth()+1;out.push(m[3]+"-"+String(mo).padStart(2,"0")+"-"+String(m[2]).padStart(2,"0"));}
+  return out;
+ }
+ function money(x){return (String(x||"").match(/(?:\$|USD\s*|ETB\s*|EUR\s*|GBP\s*)(?:\d[\d,]*(?:\.\d{1,2})?)/gi)||[]).map(function(v){return v.replace(/\s+/g,"").replace(/,/g,"").toUpperCase();});}
+ function nums(x){return Array.from(new Set((String(x||"").match(/\b\d+(?:\.\d+)?\b/g)||[])));}
+ function hardCheck(claim,source,type){
+  var a=dates(claim),b=dates(source);
+  if(type==="DATES & TIMELINES"&&a.length&&b.length)return a.some(function(d){return b.indexOf(d)>=0;})?{status:"supported",why:"The same calendar date appears in both passages."}:{status:"conflict",why:"The date values differ; confirm that both passages describe the same deadline or milestone."};
+  a=money(claim);b=money(source);
+  if((type==="FEES & PAYMENTS"||type==="PRIZES & BENEFITS")&&a.length&&b.length)return a.some(function(v){return b.indexOf(v)>=0;})?{status:"supported",why:"The same currency amount appears in both passages."}:{status:"conflict",why:"The currency amounts differ; check the fee type, currency or prize tier."};
+  if(type==="FEES & PAYMENTS"){
+   var cf=/\b(no\s+(?:application\s+)?fees?|free\s+to\s+apply|without\s+(?:an\s+)?(?:application\s+)?fee|fee\s+waived|waived)\b/i.test(claim);
+   var sf=/\b(no\s+(?:application\s+)?fees?|free\s+to\s+apply|without\s+(?:an\s+)?(?:application\s+)?fee|fee\s+waived|waived)\b/i.test(source);
+   var cp=/\b(?:application\s+)?fee\s+(?:is\s+)?required\b|\bmust\s+pay\b|\bpayment\s+is\s+required\b/i.test(claim);
+   var sp=/\b(?:application\s+)?fee\s+(?:is\s+)?required\b|\bmust\s+pay\b|\bpayment\s+is\s+required\b/i.test(source);
+   if((cf&&sp&&!sf)||(cp&&sf&&!sp)||(!cf&&sf&&/fee|payment|cost|paid|\$\s?\d/i.test(claim)))return {status:"conflict",why:"The message and source passage disagree about whether an application fee or payment is required."};
+   if(cf&&sf)return {status:"supported",why:"Both passages describe the relevant application as free or fee-free."};
   }
-  mc=findLine(message,fee);
-  if(mc){
-   sc=findLine(page,fee);var mFree=/\b(free|no fee|without (?:an )?application fee)\b/i.test(mc),sFree=/\b(free|no fee|without (?:an )?application fee)\b/i.test(sc);
-   ma=amounts(mc);sa=amounts(sc);
-   if(!sc)items.push(makeItem("Application fee / cost",mc,"No fee statement was found on the supplied page.","notfound","The page may list fees elsewhere or use different wording."));
-   else if(mFree&&sFree)items.push(makeItem("Application fee / cost",mc,sc,"supported","Both statements describe the application as free or fee-free."));
-   else if((mFree&&!sFree)||(!mFree&&sFree))items.push(makeItem("Application fee / cost",mc,sc,"conflict","The message and source page appear to disagree about whether a fee is required."));
-   else if(ma.length&&sa.length&&ma.some(function(x){return sa.indexOf(x)>=0;}))items.push(makeItem("Application fee / cost",mc,sc,"supported","The same amount appears in both fee-related statements."));
-   else if(ma.length&&sa.length)items.push(makeItem("Application fee / cost",mc,sc,"conflict","The fee-related amounts differ. Confirm currency, fee type and whether the statements describe the same charge."));
-   else items.push(makeItem("Application fee / cost",mc,sc,"review","Fee-related wording was found on the page, but the exact cost could not be matched."));
+  a=nums(claim);b=nums(source);
+  if(a.length&&b.length&&(type==="ELIGIBILITY"||type==="PARTICIPATION & TEAMS"||type==="SCHEDULE & DURATION")&&/(age|aged|grade|team|member|participant|hour|day|week|month)/i.test(claim+" "+source)){
+   return a.some(function(v){return b.indexOf(v)>=0;})?{status:"supported",why:"A numeric value is shared; verify its unit and context."}:{status:"conflict",why:"Numbers differ in comparable eligibility, team-size or duration passages."};
   }
-  mc=findLine(message,elig);
-  if(mc){
-   sc=findLine(page,elig);var mn=(mc.match(/\b\d{1,2}\b/g)||[]),sn=(sc.match(/\b\d{1,2}\b/g)||[]),ov=overlap(mc,sc);
-   if(!sc)items.push(makeItem("Eligibility / requirements",mc,"No matching eligibility statement was found on the supplied page.","notfound","Check the full eligibility guide and country, age, grade or enrollment requirements."));
-   else if(mn.length&&sn.length&&!mn.some(function(x){return sn.indexOf(x)>=0;})&&/(age|aged|grade|year|years old)/i.test(mc+" "+sc))items.push(makeItem("Eligibility / requirements",mc,sc,"conflict","Numeric age or grade requirements differ in these excerpts. Check the complete rules."));
-   else if(ov>=0.35)items.push(makeItem("Eligibility / requirements",mc,sc,"supported","Several key terms from the stated requirements also appear on the supplied page."));
-   else items.push(makeItem("Eligibility / requirements",mc,sc,"review","The page contains eligibility wording, but it does not closely match the message. Review the full requirements."));
-  }
-  mc=findLine(message,award);
-  if(mc){
-   sc=findLine(page,award);ma=amounts(mc);sa=amounts(sc);
-   if(!sc)items.push(makeItem("Prize / funding / benefits",mc,"No matching award or benefit statement was found on the supplied page.","notfound","The source may describe awards on another page or in a separate rules document."));
-   else if(ma.length&&sa.length&&ma.some(function(x){return sa.indexOf(x)>=0;}))items.push(makeItem("Prize / funding / benefits",mc,sc,"supported","The same amount appears in both award-related statements."));
-   else if(ma.length&&sa.length)items.push(makeItem("Prize / funding / benefits",mc,sc,"review","Award amounts differ; they may describe different prize tiers or funding components. Manual review is required."));
-   else if(overlap(mc,sc)>=0.35)items.push(makeItem("Prize / funding / benefits",mc,sc,"supported","The source contains closely matching award-related wording."));
-   else items.push(makeItem("Prize / funding / benefits",mc,sc,"review","Award-related wording exists, but the claim did not match closely enough for a supported result."));
-  }
-  mc=findLine(message,cert);
-  if(mc){
-   sc=findLine(page,cert);
-   if(!sc)items.push(makeItem("Certificate claim",mc,"No certificate statement was found on the supplied page.","notfound","Absence of a statement is not proof that no certificate is offered."));
-   else if(/\b(no certificate|certificate is not|does not provide a certificate|without certification)\b/i.test(sc))items.push(makeItem("Certificate claim",mc,sc,"conflict","The source page appears to contradict the certificate claim."));
-   else items.push(makeItem("Certificate claim",mc,sc,"supported","A certificate-related statement appears on the supplied page; check who issues it and the exact conditions."));
-  }
-  if(organization){
-   var orgNeedle=organization.trim().toLowerCase(),orgIndex=String(page||"").toLowerCase().indexOf(orgNeedle);
-   if(orgIndex>=0){
-    var orgExcerpt=String(page).slice(Math.max(0,orgIndex-90),Math.min(String(page).length,orgIndex+organization.length+120)).trim();
-    items.push(makeItem("Claimed organization name",organization,orgExcerpt,"supported","The exact organization name appears in the supplied page text. This is a text match only; it does not prove the website is controlled by that organization."));
-   }else{
-    items.push(makeItem("Claimed organization name",organization,"The claimed name was not found in the extracted page text.","notfound","The page may use a different legal name, or the source may not describe the organization you entered."));
+  return null;
+ }
+ function findBest(claim,sources){
+  var best=null;sources.forEach(function(src){segments(src.text).forEach(function(text){var score=similarity(claim,text);if(!best||score.score>best.score.score)best={text:text,source:src,score:score};});});
+  return best;
+ }
+ function compare(message,sources,email,org){
+  var claims=splitClaims(message),items=[],limit=Math.min(claims.length,MAX_CLAIMS);
+  claims.slice(0,MAX_CLAIMS).forEach(function(claim){
+   var type=kind(claim),m=findBest(claim,sources),state,excerpt="",why="",sourceData=null;
+   if(!m||m.score.score<.17){state="notfound";why="No close passage was located in the supplied pages. The information may be elsewhere or phrased differently.";}
+   else{
+    excerpt=m.text;sourceData=m.source;var hard=hardCheck(claim,excerpt,type);
+    if(hard){state=hard.status;why=hard.why;}
+    else if(m.score.score>=.50&&m.score.coverage>=.55){state="supported";why="A strong wording/topic match was found. Check the full context; this is not independent authentication.";}
+    else if(m.score.score>=.28&&m.score.coverage>=.28){state="review";why="A possible related passage was found, but the match is incomplete or ambiguous.";}
+    else{state="notfound";excerpt="";sourceData=null;why="No sufficiently close passage was found.";}
    }
+   items.push({label:type,claim:claim,source:excerpt,status:state,why:why,sourceData:sourceData});
+  });
+  if(claims.length>MAX_CLAIMS)items.push({label:"COVERAGE LIMIT",claim:(claims.length-MAX_CLAIMS)+" additional statements exceeded the "+MAX_CLAIMS+"-statement limit.",source:"",status:"notchecked",why:"Split the message and run another check."});
+  if(org){
+   var exact=sources.find(function(s){return s.text.toLowerCase().indexOf(org.toLowerCase())>=0;});
+   items.push({label:"ORGANIZATION NAME",claim:org,source:exact?exact.text.slice(0,450):"Name not found in supplied pages.",status:exact?"supported":"notfound",why:exact?"The name appears in supplied page text only; this does not prove official status or domain ownership.":"The name was not found in supplied page text.",sourceData:exact||null});
   }
   if(email&&email.indexOf("@")>0){
-   var sender=email.split("@").pop().trim().toLowerCase().replace(/^www\./,"");
-   var src=String(sourceHost||"").toLowerCase().replace(/^www\./,"");
-   var match=sender===src||sender.endsWith("."+src)||src.endsWith("."+sender);
-   var personal=/^(gmail\.com|yahoo\.[a-z.]+|outlook\.com|hotmail\.com|icloud\.com|proton\.me)$/i.test(sender);
-   if(match)items.push(makeItem("Sender / source domain",email,sourceHost,"supported","The sender domain and supplied source host share a domain suffix. This does not prove sender identity."));
-   else items.push(makeItem("Sender / source domain",email,sourceHost,"conflict","The sender domain differs from the supplied source host"+(personal?" and appears to be a personal email provider.":"")+" This is a reason to verify independently, not proof of fraud."));
+   var host=email.split("@").pop().toLowerCase(),hosts=sources.map(function(s){return s.hostname.toLowerCase().replace(/^www\./,"");});
+   var same=hosts.some(function(h){return host===h||host.endsWith("."+h)||h.endsWith("."+host);});
+   items.push({label:"SENDER / DOMAIN",claim:email,source:hosts.join(", "),status:"review",why:same?"The email domain shares a suffix with a supplied page host, but sender identity is not authenticated.":"The email domain differs from the supplied page hosts. Verify through an independently published contact channel."});
   }
-  return items;
+  return {items:items,total:claims.length,checked:limit,unchecked:Math.max(0,claims.length-MAX_CLAIMS)};
  }
- function statusLabel(s){return s==="supported"?"SUPPORTED":s==="conflict"?"CONFLICT":s==="notfound"?"NOT FOUND":"NEEDS REVIEW";}
- function render(data,items){
-  var box=$("evidenceOutput"),counts={supported:0,conflict:0,notfound:0,review:0};items.forEach(function(x){counts[x.status]++;});
-  var title=data.title||data.hostname||"Fetched source page";
-  var cards=items.map(function(x){
-   return '<article class="evidence-item"><div class="evidence-item-top"><b>'+esc(x.label)+'</b><span class="evidence-badge '+esc(x.status)+'">'+statusLabel(x.status)+'</span></div><p><b>Claim in message:</b> '+esc(x.claim)+'</p><p><b>Supplied page:</b></p><blockquote>'+esc(x.source)+'</blockquote><p>'+esc(x.explanation)+'</p></article>';
+ function label(s){return s==="supported"?"SUPPORTED":s==="conflict"?"CONFLICT":s==="notfound"?"NOT FOUND":s==="notchecked"?"NOT CHECKED":"NEEDS REVIEW";}
+ function render(data,result){
+  var counts={supported:0,conflict:0,notfound:0,review:0,notchecked:0};result.items.forEach(function(x){counts[x.status]=(counts[x.status]||0)+1;});
+  var sourceHtml=(data.sources||[]).map(function(s,i){return '<div class="evidence-source-mini"><b>PAGE '+(i+1)+' · '+esc(s.title||s.hostname)+'</b><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.url)+' ↗</a><small>'+esc(s.hostname)+' · '+Number(s.characters||0).toLocaleString()+' characters</small></div>';}).join("");
+  var cards=result.items.map(function(x){
+   var excerpt=x.source?'<p><b>Closest source excerpt:</b></p><blockquote>'+esc(x.source)+'</blockquote>':'<p><b>Closest source excerpt:</b> None found.</p>';
+   var link=x.sourceData?'<a class="evidence-source-link" href="'+esc(x.sourceData.url)+'" target="_blank" rel="noopener noreferrer">Open source page · '+esc(x.sourceData.hostname)+' ↗</a>':"";
+   return '<article class="evidence-item"><div class="evidence-item-top"><div><div class="evidence-category">'+esc(x.label)+'</div><b>'+esc(x.claim)+'</b></div><span class="evidence-badge '+esc(x.status)+'">'+label(x.status)+'</span></div>'+excerpt+link+'<p>'+esc(x.why)+'</p></article>';
   }).join("");
-  box.innerHTML='<div class="evidence-source-card"><div class="evidence-source-top"><span>USER-SUPPLIED SOURCE PAGE</span><span>'+esc(data.contentType||"PUBLIC PAGE")+'</span></div><strong>'+esc(title)+'</strong><a href="'+esc(data.url)+'" target="_blank" rel="noopener noreferrer">'+esc(data.url)+' ↗</a><p>Fetched '+esc(new Date(data.fetchedAt).toLocaleString())+' · '+esc(data.hostname)+' · '+Number(data.characters||0).toLocaleString()+' characters extracted. This host has not been independently authenticated as an official organization domain.</p></div>'+
-   '<div class="evidence-summary"><span class="evidence-count good">'+counts.supported+' SUPPORTED</span><span class="evidence-count bad">'+counts.conflict+' CONFLICTS</span><span class="evidence-count review">'+(counts.notfound+counts.review)+' UNCONFIRMED</span></div>'+
-   (cards||'<div class="evidence-empty">No deadline, fee, eligibility, award, certificate or sender-domain claim was detected in the pasted message. Try including the full offer details.</div>')+
-   '<button type="button" class="evidence-export" id="evidenceExport">↓ Download evidence note</button>';
-  box.hidden=false;$("evidenceExport").onclick=function(){exportEvidence(data,items);};
+  var errs=(data.errors||[]).map(function(e){return '<div class="evidence-status error">Could not fetch '+esc(e.url)+': '+esc(e.error)+'</div>';}).join("");
+  $("evidenceOutput").innerHTML='<div class="evidence-source-card"><div class="evidence-source-top"><span>USER-SUPPLIED SOURCES</span><span>'+(data.sources||[]).length+' PAGES READ</span></div><strong>Evidence source set</strong><p>Read '+(data.sources||[]).length+' pages and extracted '+Number(data.totalCharacters||0).toLocaleString()+' characters. Page ownership has not been independently authenticated.</p><div class="evidence-source-list">'+sourceHtml+'</div></div><div class="evidence-coverage"><strong>Claim coverage: '+result.checked+' of '+result.total+' statements checked</strong><p>All extracted statements are listed below. NOT FOUND means no close passage was found in supplied pages; it does not mean the statement is false. '+(result.unchecked?result.unchecked+' statements were not checked because of the limit.':'No statements were omitted by the claim limit.')+'</p></div><div class="evidence-summary"><span class="evidence-count good">'+counts.supported+' SUPPORTED</span><span class="evidence-count bad">'+counts.conflict+' CONFLICTS</span><span class="evidence-count review">'+(counts.notfound+counts.review)+' UNCONFIRMED</span><span class="evidence-count neutral">'+counts.notchecked+' NOT CHECKED</span></div>'+errs+cards+'<button type="button" class="evidence-export" id="evidenceExport">↓ Download full evidence report</button>';
+  $("evidenceOutput").hidden=false;
+  $("evidenceExport").onclick=function(){var lines=["OFFERSHIELD FULL CLAIM EVIDENCE REPORT","","Coverage: "+result.checked+" of "+result.total+" statements checked"];result.items.forEach(function(x){lines.push("","["+label(x.status)+"] "+x.label,"Message: "+x.claim,"Source: "+(x.source||"Not found"),"Page: "+(x.sourceData?x.sourceData.url:"None"),"Explanation: "+x.why);});var blob=new Blob([lines.join("\n")],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="OfferShield-full-evidence-report.txt";a.click();URL.revokeObjectURL(a.href);};
  }
- function exportEvidence(data,items){
-  var lines=["OFFERSHIELD EVIDENCE NOTE","","Source URL: "+data.url,"Source host (user-supplied): "+data.hostname,"Page title: "+(data.title||""),"Fetched at: "+data.fetchedAt,"","IMPORTANT: The source URL was supplied by the user and has not been independently authenticated as the organization's official domain. Phrase matches are not proof of legitimacy.",""];
-  items.forEach(function(x){lines.push(x.label+" — "+statusLabel(x.status),"Message claim: "+x.claim,"Page excerpt: "+x.source,"Reason: "+x.explanation,"");});
-  if(!items.length)lines.push("No supported claim categories were detected.");
-  var blob=new Blob([lines.join("\n")],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="OfferShield-evidence-note.txt";a.click();URL.revokeObjectURL(a.href);
- }
- function setStatus(message,type){var el=$("evidenceStatus");el.textContent=message;el.className="evidence-status "+(type||"");el.hidden=false;}
+ function setStatus(t,type){var el=$("evidenceStatus");el.textContent=t;el.className="evidence-status "+(type||"");el.hidden=false;}
  $("evidenceBtn").addEventListener("click",async function(){
-  var message=$("input").value.trim(),url=$("evidenceUrl").value.trim(),email=$("evidenceEmail").value.trim(),organization=$("evidenceOrg").value.trim();
+  var message=$("input").value.trim(),urls=$("evidenceUrl").value.split(/\n|,/).map(function(x){return x.trim();}).filter(Boolean),email=$("evidenceEmail").value.trim(),org=$("evidenceOrg").value.trim();
   $("evidenceOutput").hidden=true;
-  if(!message){setStatus("Paste the offer or message into the main scanner first.","error");return;}
-  if(!url){setStatus("Enter the public source page URL you want to compare.","error");return;}
-  if(url.length>2048){setStatus("That URL is too long. Use a shorter public page URL.","error");return;}
-  try{var u=new URL(url);if(u.protocol!=="https:"){setStatus("For safety, the Evidence Engine only fetches HTTPS pages.","error");return;}if(u.username||u.password){setStatus("Remove embedded login details from the URL. Sign-in pages cannot be checked.","error");return;}}
-  catch(e){setStatus("Enter a complete valid HTTPS URL, including the domain.","error");return;}
-  var btn=$("evidenceBtn");btn.disabled=true;btn.textContent="Fetching public page…";setStatus("Fetching the page you supplied. Your pasted offer text remains in this browser.","");
+  if(!message){setStatus("Paste the offer or message into the scanner first.","error");return;}
+  if(!urls.length||urls.length>5){setStatus("Enter between one and five public HTTPS URLs, one per line.","error");return;}
+  for(var i=0;i<urls.length;i++){try{var u=new URL(urls[i]);if(u.protocol!=="https:"||u.username||u.password)throw new Error();}catch(e){setStatus("Check source URL "+(i+1)+": use a complete HTTPS URL without sign-in details.","error");return;}}
+  var btn=$("evidenceBtn");btn.disabled=true;btn.textContent="Fetching pages & comparing claims…";setStatus("Reading the supplied pages. Your message stays in this browser.","");
   try{
-   var response=await fetch("/api/evidence",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:url})});
-   var body=await response.json();
-   if(!response.ok||!body.success)throw new Error(body.error||"The source page could not be fetched.");
-   var items=compare(message,body.text,email,body.hostname,organization);
-   render(body,items);setStatus("Source page fetched. Review each excerpt and status; unresolved claims still need manual checking.","success");
-  }catch(err){setStatus(err&&err.message?err.message:"The source page could not be checked. Try another public HTTPS page.","error");}
-  finally{btn.disabled=false;btn.textContent="↗ Fetch source & compare claims";}
+   var response=await fetch("/api/evidence",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({urls:urls})}),body=await response.json();
+   if(!response.ok||!body.success)throw new Error(body.error||"The source pages could not be fetched.");
+   var result=compare(message,body.sources,email,org);render(body,result);setStatus("Comparison finished. Inspect every statement, excerpt and unresolved match manually.","success");
+  }catch(e){setStatus(e&&e.message?e.message:"Could not check those source pages.","error");}
+  finally{btn.disabled=false;btn.textContent="↗ Fetch pages & compare every claim";}
  });
-})();
-</script>
+})();</script>
 
 </body>
 </html>
