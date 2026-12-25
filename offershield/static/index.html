@@ -442,8 +442,18 @@ try{const saved=JSON.parse(localStorage.getItem("offershield-history")||"[]");if
   for(var i=0;i<urls.length;i++){try{var u=new URL(urls[i]);if(u.protocol!=="https:"||u.username||u.password)throw new Error();}catch(e){setStatus("Check source URL "+(i+1)+": use a complete HTTPS URL without sign-in details.","error");return;}}
   var btn=$("evidenceBtn");btn.disabled=true;btn.textContent="Fetching pages & comparing claims…";setStatus("Reading the supplied pages. Your message stays in this browser.","");
   try{
-   var response=await fetch("/api/evidence",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({urls:urls})}),body=await response.json();
-   if(!response.ok||!body.success){var errorMessage=body.error||"The source pages could not be fetched.";if(response.status===429&&body.retryAfterSeconds)errorMessage+=" Try again in about "+body.retryAfterSeconds+" seconds.";throw new Error(errorMessage);}
+   var response=await fetch("/api/evidence",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({urls:urls})});
+   var body={};
+   try{body=await response.json();}catch(parseError){throw new Error("The evidence service returned an unreadable response (HTTP "+response.status+").");}
+   if(!response.ok||!body.success){
+    var errorMessage=body.error||"The source pages could not be fetched.";
+    var fetchErrors=Array.isArray(body.errors)?body.errors:[];
+    if(fetchErrors.length){
+     errorMessage+=" Details: "+fetchErrors.map(function(item){return (item.url||"Source URL")+": "+(item.error||"Unknown fetch error");}).join(" | ");
+    }
+    if(response.status===429&&body.retryAfterSeconds)errorMessage+=" Try again in about "+body.retryAfterSeconds+" seconds.";
+    throw new Error(errorMessage);
+   }
    var result=compare(message,body.sources,email,org);render(body,result);setStatus("Comparison finished. Inspect every statement, excerpt and unresolved match manually.","success");
   }catch(e){setStatus(e&&e.message?e.message:"Could not check those source pages.","error");}
   finally{btn.disabled=false;btn.textContent="↗ Fetch pages & compare every claim";}
