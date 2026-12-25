@@ -42,6 +42,8 @@ const RISK_COPY:Record<FeatureKey,string> = {
 };
 const RISK_SET:FeatureKey[]=["fee","urgency","guaranteed","sensitive","private_chat","free_email","shortener","unrealistic_reward","vague_agent","no_official","credential","crypto_giftcard","secrecy","high_salary"];
 const POSITIVE_SET:FeatureKey[]=["professional_detail","eligibility","official_org","no_fee","interview","clear_terms"];
+const RISK_WEIGHTS:Record<FeatureKey,number>={fee:13,urgency:9,guaranteed:9,sensitive:13,private_chat:6,free_email:3,shortener:6,unrealistic_reward:8,vague_agent:3,no_official:9,credential:18,professional_detail:0,eligibility:0,official_org:0,no_fee:0,crypto_giftcard:16,secrecy:10,high_salary:6,interview:0,clear_terms:0};
+const POSITIVE_WEIGHTS:Record<FeatureKey,number>={fee:0,urgency:0,guaranteed:0,sensitive:0,private_chat:0,free_email:0,shortener:0,unrealistic_reward:0,vague_agent:0,no_official:0,credential:0,professional_detail:2,eligibility:3,official_org:2,no_fee:6,crypto_giftcard:0,secrecy:0,high_salary:0,interview:2,clear_terms:3};
 const SAMPLES=[
  {name:"Remote job message",category:"Jobs & internships" as Category,text:"Congratulations! You have been selected for a remote job with a $7,500 monthly salary and no experience needed. Your position is guaranteed. Pay a $35 registration fee today and send your passport details. Contact our recruiter on Telegram."},
  {name:"Student hackathon invitation",category:"Hackathons & competitions" as Category,text:"Applications are open for a free student hackathon. Teams of 1–4 students can submit a project by the published deadline. Eligibility, judging criteria, prizes and organizer contacts are listed on the event website. No payment is needed to apply."},
@@ -105,9 +107,9 @@ function analyse(raw:string,chosen:Category):Scan{
  }
  const modelLinear=MODEL_BIAS+MODEL_WEIGHTS.reduce((sum,w,i)=>sum+w*features[FEATURE_KEYS[i]],0);
  const modelScore=Math.round(sigmoid(modelLinear)*100);
- const ruleRisk=matched.filter(k=>RISK_SET.includes(k)).reduce((s,k)=>s+({fee:13,urgency:9,guaranteed:9,sensitive:13,private_chat:6,free_email:3,shortener:6,unrealistic_reward:8,vague_agent:3,no_official:9,credential:18,crypto_giftcard:16,secrecy:10,high_salary:6}[k]||0),0);
+ const ruleRisk=matched.filter(k=>RISK_SET.includes(k)).reduce((s,k)=>s+RISK_WEIGHTS[k],0);
  const hardCritical=features.credential?15:0;
- const positiveOffset=matched.filter(k=>POSITIVE_SET.includes(k)).reduce((s,k)=>s+({professional_detail:2,eligibility:3,official_org:2,no_fee:6,interview:2,clear_terms:3}[k]||0),0);
+ const positiveOffset=matched.filter(k=>POSITIVE_SET.includes(k)).reduce((s,k)=>s+POSITIVE_WEIGHTS[k],0);
  const score=clamp(Math.round(modelScore*.62+clamp(ruleRisk+url.extra+hardCritical,0,100)*.38-positiveOffset));
  const band=score>=75?"Critical red flags":score>=50?"High-risk signals":score>=25?"Check before acting":"Few warning signs found";
  const level=score>=75?"critical":score>=50?"high":score>=25?"review":"low";
