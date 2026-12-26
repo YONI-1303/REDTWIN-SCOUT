@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08111b">
+<link rel="icon" type="image/svg+xml" href="/offershield-logo.svg">
+<link rel="apple-touch-icon" href="/offershield-logo.svg">
 <title>OfferShield — Check before you trust</title>
 <meta name="description" content="Explainable, privacy-first AI-assisted checks for offers, jobs, scholarships, events, deals, messages and suspicious links.">
 <style>
@@ -235,11 +237,16 @@
 }
 @media(prefers-reduced-motion:reduce){.evidence-button{transition:none}}
 </style>
+<style id="offershield-brand-logo">
+.brand.brand-graphic{justify-content:center;gap:0;padding:0 0 18px;min-height:0}
+.brand.brand-graphic img{display:block;width:158px;height:158px;object-fit:contain;filter:drop-shadow(0 9px 22px rgba(53,183,145,.13))}
+@media(max-height:760px){.brand.brand-graphic img{width:132px;height:132px}.brand.brand-graphic{padding-bottom:12px}}
+</style>
 </head>
 <body>
 <div class="shell">
 <aside class="sidebar" id="sidebar">
- <div class="brand"><div class="brandmark">⬡</div><div><b>OfferShield</b><small>TRUST, WITH EVIDENCE</small></div></div>
+ <div class="brand brand-graphic"><img src="/offershield-logo.svg" alt="OfferShield — Trust, with evidence"></div>
  <div class="workspace"><span class="dot"></span> PERSONAL SECURITY WORKSPACE</div>
  <div class="navlabel">WORKSPACE</div>
  <button class="navitem active" id="navNew"><span>◈</span><span>New investigation</span><span>›</span></button>

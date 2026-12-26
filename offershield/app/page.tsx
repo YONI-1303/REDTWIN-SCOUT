@@ -164,7 +164,7 @@ export default function Home(){
  const level=scan?(scan.score>=75?"critical":scan.score>=50?"high":scan.score>=25?"review":"low"):"low";
  return <main className="shell">
   <aside className={"sidebar "+(mobileMenu?"open":"")}>
-   <div className="brand"><div className="brand-logo"><ShieldCheck size={22}/></div><div><strong>OfferShield</strong><span>TRUST, WITH EVIDENCE</span></div><button className="close-menu" onClick={()=>setMobileMenu(false)}><X size={18}/></button></div>
+   <div className="brand brand-graphic"><img className="brand-image" src="/offershield-logo.svg" alt="OfferShield — Trust, with evidence"/><button className="close-menu" onClick={()=>setMobileMenu(false)}><X size={18}/></button></div>
    <div className="workspace-tag"><span className="pulse"/> PERSONAL SECURITY WORKSPACE</div>
    <div className="nav-label">WORKSPACE</div>
    <button className="nav-item active" onClick={()=>{setScan(null);setMobileMenu(false)}}><Radar size={17}/> <span>New investigation</span><ChevronRight size={15}/></button>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">OfferShield</title><desc id="desc">OfferShield circular logo with a teal geometric shield emblem and the tagline Trust, with evidence.</desc>
+<defs>
+ <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1B655E"/><stop offset=".52" stop-color="#2C9B83"/><stop offset="1" stop-color="#1B665E"/></linearGradient>
+ <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#278A7D"/><stop offset=".52" stop-color="#44BFA1"/><stop offset="1" stop-color="#277C88"/></linearGradient>
+ <linearGradient id="lower" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#286F83"/><stop offset="1" stop-color="#329C93"/></linearGradient>
+</defs>
+<circle cx="256" cy="256" r="248" fill="#00202C" stroke="url(#rim)" stroke-width="8"/>
+<g stroke="#00202C" stroke-width="5" stroke-linejoin="round">
+ <path d="M256 78 347 128 347 222 256 273 165 222 165 128Z" fill="url(#mark)"/>
+ <path d="M256 78 256 273 M165 128 347 222 M347 128 165 222 M256 78 165 222 M256 78 347 222 M165 222 347 222" fill="none"/>
+ <path d="M165 222 256 273 347 222Z" fill="url(#lower)"/>
+ <path d="M237 159 Q256 173 275 159 L271 198 Q267 218 256 228 Q245 218 241 198Z" fill="#93F1C2" stroke="#00202C" stroke-width="5"/>
+ <circle cx="211" cy="131" r="10" fill="#00202C" stroke="none"/>
+ <circle cx="256" cy="143" r="10" fill="#00202C" stroke="none"/>
+ <circle cx="301" cy="131" r="10" fill="#00202C" stroke="none"/>
+</g>
+<text x="256" y="361" fill="#FFFFFF" font-family="Manrope,Arial,sans-serif" font-size="52" font-weight="600" letter-spacing="-2.1" text-anchor="middle">OfferShield</text>
+<text x="256" y="402" fill="#D8E6EA" font-family="Manrope,Arial,sans-serif" font-size="17" font-weight="500" letter-spacing="2.1" text-anchor="middle">TRUST, WITH EVIDENCE</text>
+</svg>
