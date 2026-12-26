@@ -121,6 +121,120 @@
 .evidence-item-top{align-items:flex-start}
 .evidence-count.neutral{color:#bdcbd0}
 </style>
+
+<style id="offershield-evidence-polish">
+/* Evidence Engine: clearer source workflow, stronger hierarchy, same underlying IDs/behavior */
+.evidence-box{
+ position:relative;isolation:isolate;overflow:hidden;
+ margin-top:20px;padding:20px;
+ border:1px solid #31504f;border-radius:13px;
+ background:radial-gradient(ellipse at 92% 0%,rgba(91,190,155,.12),transparent 34%),linear-gradient(145deg,#122430 0%,#101d29 62%,#11252b 100%);
+ box-shadow:0 15px 38px rgba(0,0,0,.19),inset 0 1px 0 rgba(255,255,255,.025);
+}
+.evidence-box:before{content:"";position:absolute;z-index:-1;width:230px;height:230px;right:-130px;top:105px;border-radius:50%;background:radial-gradient(circle,rgba(95,208,171,.1),transparent 68%);pointer-events:none}
+.evidence-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:17px;border-bottom:1px solid #2a414a}
+.evidence-heading{min-width:0}
+.evidence-kicker{display:flex;align-items:center;gap:8px;color:#9dd9bf;font:8px 'DM Mono',monospace;letter-spacing:.14em}
+.evidence-live-dot{height:7px;width:7px;border-radius:50%;background:#82dbb3;box-shadow:0 0 12px #82dbb399}
+.evidence-title-row h4{margin:9px 0 6px;color:#ecf5f2;font-size:17px;line-height:1.35;letter-spacing:-.035em}
+.evidence-title-row p{max-width:650px;margin:0;color:#9eb2ba;font-size:9px;line-height:1.75}
+.evidence-engine-pill{white-space:nowrap;flex:0 0 auto;margin-top:1px;padding:7px 9px!important;letter-spacing:.08em!important}
+.evidence-engine-pill b{color:#d9f3e7;font-weight:700}
+.evidence-field-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:11px;margin-top:15px}
+.evidence-field-card{min-width:0;padding:13px;border:1px solid #2c4550;border-radius:9px;background:linear-gradient(155deg,rgba(19,39,51,.94),rgba(12,27,38,.94));box-shadow:inset 0 1px 0 rgba(255,255,255,.018)}
+.evidence-local-card{border-color:#386052;background:linear-gradient(155deg,rgba(22,48,47,.94),rgba(13,30,39,.96))}
+.evidence-field-head{display:flex;align-items:center;gap:9px;margin-bottom:10px;min-height:29px}
+.evidence-step-number{flex:0 0 27px;width:27px;height:27px;display:grid;place-items:center;border:1px solid #416b60;border-radius:7px;background:#173a34;color:#a9e6c9;font:9px 'DM Mono',monospace}
+.evidence-field-title{min-width:0;flex:1}
+.evidence-field-title .evidence-label{display:block;margin:0;color:#d5e6e3;font:8px 'DM Mono',monospace;letter-spacing:.11em}
+.evidence-field-title small{display:block;margin-top:4px;color:#8199a2;font-size:8px;line-height:1.45}
+.evidence-field-tag{flex:0 0 auto;padding:5px 6px;border:1px solid #3b515c;border-radius:4px;color:#aabdc2;background:#142a35;font:7px 'DM Mono',monospace;letter-spacing:.06em}
+.evidence-field-tag.local{border-color:#42715e;color:#a8e2c3;background:#17372f}
+.evidence-input{display:block;width:100%;min-width:0;max-width:100%;padding:11px 12px;border:1px solid #344f5b;border-radius:7px;background:#091722;color:#e5f0f0;font:10px/1.65 Manrope,Arial,sans-serif;outline:none;transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+.evidence-input::placeholder{color:#617b88;opacity:1}
+.evidence-input:focus{border-color:#79cba7;background:#0b1b25;box-shadow:0 0 0 3px rgba(116,210,173,.12)}
+.evidence-urls{height:auto;min-height:112px;resize:vertical;line-height:1.65}
+.evidence-source-text{min-height:166px}
+.evidence-hints{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.evidence-hints span{padding:4px 7px;border:1px solid #2a414b;border-radius:4px;background:#10232e;color:#8da8af;font-size:7px}
+.evidence-local-hint{display:flex;align-items:center;gap:6px;margin-top:9px;color:#9acfb5;font-size:8px}
+.evidence-local-hint span{display:grid;place-items:center;width:17px;height:17px;border-radius:5px;background:#1a4238;color:#a6e4c5}
+.evidence-details-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}
+.evidence-detail-field{display:block;min-width:0;padding:11px 12px;border:1px solid #2b424d;border-radius:8px;background:rgba(13,28,39,.76)}
+.evidence-detail-field>span{display:block;margin-bottom:8px;color:#a9bdc2;font:7px 'DM Mono',monospace;letter-spacing:.1em}
+.evidence-detail-field>span i{font-style:normal;color:#708993;letter-spacing:.04em}
+.evidence-detail-field .evidence-input{padding:9px 10px;font-size:9px}
+.evidence-detail-field>small{display:block;margin-top:6px;color:#718a95;font-size:7px;line-height:1.5}
+.evidence-action-row{display:flex;align-items:center;gap:13px;margin-top:13px}
+.evidence-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:10px 15px;border:1px solid #8bdcb9;border-radius:7px;background:linear-gradient(115deg,#9be5c2,#69c6a5);color:#08251b;font-size:9px;font-weight:800;box-shadow:0 7px 20px rgba(82,193,150,.15);transition:transform .2s ease,filter .2s ease,box-shadow .2s ease}
+.evidence-button:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 10px 25px rgba(82,193,150,.23)}
+.evidence-button:disabled{opacity:.58;cursor:wait;transform:none}
+.evidence-button-icon{font-size:15px}.evidence-button-arrow{font-size:14px}
+.evidence-action-caption{display:flex;align-items:center;gap:7px;color:#8ca5ad;font-size:8px}
+.evidence-lock{display:grid;place-items:center;width:20px;height:20px;border:1px solid #35564d;border-radius:6px;background:#16332e;color:#a2d9bc}
+.evidence-privacy-strip{display:flex;align-items:flex-start;gap:10px;margin-top:12px;padding:11px 12px;border:1px solid #294d49;border-radius:7px;background:linear-gradient(90deg,rgba(24,57,49,.72),rgba(17,38,43,.66))}
+.evidence-privacy-icon{display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;border-radius:7px;background:#1b453b;color:#a9e8c9;font-size:14px}
+.evidence-privacy-strip b{display:block;color:#cde8da;font-size:8px}
+.evidence-privacy-strip p{margin:4px 0 0;color:#91ada4;font-size:8px;line-height:1.6}
+.evidence-status{margin-top:11px;padding:10px 12px;border:1px solid #3b5962;border-radius:7px;background:#132b36;color:#b8d5dc;font-size:8px;line-height:1.6;overflow-wrap:anywhere}
+.evidence-status.success{border-color:#3e705b;background:#153329;color:#b8e8cd}
+.evidence-status.error{border-color:#79504d;background:#372628;color:#f0b8b2}
+.evidence-caveat{display:flex;align-items:flex-start;gap:8px;margin:12px 0 0;padding-top:11px;border-top:1px solid #293e48;color:#859ba3;font-size:7px;line-height:1.65}
+.evidence-caveat>span:first-child{color:#d2bd83;font-size:12px;line-height:1.1}
+.evidence-output{display:grid;gap:10px;margin-top:14px}
+.evidence-source-card{padding:13px;border:1px solid #38544e;border-radius:9px;background:linear-gradient(135deg,#142d2a,#11232d)}
+.evidence-source-top{display:flex;justify-content:space-between;gap:8px;color:#96cdb1;font:7px 'DM Mono',monospace;letter-spacing:.1em}
+.evidence-source-card>strong{display:block;margin-top:8px;color:#e1f0e8;font-size:11px}
+.evidence-source-card>p{margin:5px 0 10px;color:#9cb6ab;font-size:8px;line-height:1.6}
+.evidence-source-list{display:grid;gap:7px}
+.evidence-source-mini{padding:9px 10px;border:1px solid #314950;background:#11232b;border-radius:6px}
+.evidence-source-mini b{display:block;color:#d8e9e6;font-size:8px;margin-bottom:4px}
+.evidence-source-mini a{color:#9adbbd;font-size:8px;overflow-wrap:anywhere;text-decoration:none}
+.evidence-source-mini small{display:block;color:#80999f;font:7px 'DM Mono',monospace;margin-top:5px}
+.evidence-coverage{padding:12px;border:1px solid #37514e;background:#122723;border-radius:7px}
+.evidence-coverage strong{display:block;color:#d9eee4;font-size:10px}
+.evidence-coverage p{font-size:8px;line-height:1.65;color:#9cb7ac;margin:5px 0 0}
+.evidence-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.evidence-count{display:flex;align-items:center;justify-content:center;padding:9px 5px;border:1px solid #334b54;border-radius:6px;background:#12232d;color:#c8d8dc;font:7px 'DM Mono',monospace;text-align:center}
+.evidence-count.good{border-color:#3e6c58;background:#153329;color:#aee5c5}
+.evidence-count.bad{border-color:#70494c;background:#35272d;color:#f2a9a8}
+.evidence-count.review{border-color:#6a5b3d;background:#302d23;color:#e5ce93}
+.evidence-count.neutral{color:#bdcbd0}
+.evidence-item{scroll-margin-top:85px;padding:12px;border:1px solid #30464f;border-radius:8px;background:linear-gradient(145deg,#142632,#101e29)}
+.evidence-item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.evidence-item-top>div{min-width:0}
+.evidence-item-top>div>b{display:block;margin-top:5px;color:#e1ebed;font-size:9px;line-height:1.55;overflow-wrap:anywhere}
+.evidence-item .evidence-category{color:#8fb7a7;font:7px 'DM Mono',monospace;letter-spacing:.08em}
+.evidence-badge{flex:0 0 auto;padding:5px 7px;border:1px solid #40545b;border-radius:4px;background:#1a2d36;color:#c8d5d8;font:7px 'DM Mono',monospace}
+.evidence-badge.supported{border-color:#42745d;background:#17372c;color:#ace6c5}
+.evidence-badge.conflict{border-color:#805052;background:#3b282d;color:#ffb4b0}
+.evidence-badge.review{border-color:#756442;background:#393221;color:#f0d79a}
+.evidence-badge.notfound,.evidence-badge.notchecked{border-color:#475a64;background:#202e37;color:#c0cbd0}
+.evidence-item>p{margin:8px 0 0;color:#a0b2b8;font-size:8px;line-height:1.65}
+.evidence-item blockquote{margin:6px 0 0;padding:8px 10px;border-left:2px solid #6ab996;border-radius:0 5px 5px 0;background:#0e202a;color:#b9cfcc;font-size:8px;line-height:1.65}
+.evidence-item .evidence-source-link{display:inline-block;margin-top:7px;color:#9bdcbc;font-size:8px;text-decoration:none;overflow-wrap:anywhere}
+.evidence-item .evidence-category{color:#8fb7a7;font:7px 'DM Mono',monospace;letter-spacing:.08em}
+.evidence-export{width:100%;padding:10px 12px;border:1px solid #47705f;border-radius:6px;background:#193831;color:#b6e8d1;font-size:8px;font-weight:700}
+.evidence-export:hover{background:#20483c;border-color:#76cba5}
+@media(max-width:760px){
+ .evidence-box{padding:15px}
+ .evidence-title-row{flex-direction:column;gap:10px}
+ .evidence-engine-pill{align-self:flex-start}
+ .evidence-field-grid{grid-template-columns:1fr}
+ .evidence-details-grid{grid-template-columns:1fr}
+ .evidence-source-text{min-height:145px}
+}
+@media(max-width:460px){
+ .evidence-field-card{padding:10px}
+ .evidence-field-head{align-items:flex-start;gap:7px}
+ .evidence-field-tag{font-size:6px}
+ .evidence-action-row{align-items:stretch;flex-direction:column}
+ .evidence-button{width:100%}
+ .evidence-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .evidence-item-top{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){.evidence-button{transition:none}}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -154,21 +268,61 @@
  <div class="demos"><label>TRY A SAMPLE</label><button data-sample="0">Remote job message →</button><button data-sample="1">Student hackathon →</button><button data-sample="2">Course certificate →</button><button data-sample="3">Apartment rental →</button><button data-sample="4">Scholarship →</button></div>
 
  <div class="evidence-box" id="evidenceBox">
-  <div class="evidence-title-row"><div><div class="evidence-kicker">OPTIONAL / LIVE SOURCE CHECK</div><h4>Compare the offer with a published page</h4><p>Add the pages that explain the opportunity: announcement, rules, FAQ, eligibility, prizes, fees, contact or application page. OfferShield compares the message against all supplied pages.</p></div><span class="pill mint">EVIDENCE ENGINE v2</span></div>
-  <label class="evidence-label" for="evidenceUrl">SOURCE PAGE URLS — OPTIONAL, UP TO 5, ONE PER LINE</label>
-  <textarea class="evidence-input evidence-urls" id="evidenceUrl" rows="4" placeholder="https://organization.org/programme&#10;https://organization.org/rules&#10;https://organization.org/faq" spellcheck="false"></textarea>
-  <label class="evidence-label" for="evidenceText">OR PASTE SOURCE PAGE TEXT — OPTIONAL, LOCAL ONLY</label>
-  <textarea class="evidence-input evidence-urls" id="evidenceText" rows="7" maxlength="45000" placeholder="When a site blocks automatic fetching, open the page yourself, copy the relevant public rules or FAQ text, and paste it here. Up to 45,000 characters." spellcheck="false"></textarea>
-  <p class="evidence-footnote">Pasted source text is compared in this browser and is never uploaded. OfferShield does not fetch the URL when you use this option.</p>
-  <label class="evidence-label" for="evidenceOrg">CLAIMED ORGANIZATION NAME (OPTIONAL)</label>
-  <input class="evidence-input" id="evidenceOrg" type="text" maxlength="100" placeholder="Example: Example University" autocomplete="organization">
-  <p class="evidence-footnote">Checks whether the name appears in the supplied page; this does not authenticate the organization.</p>
-  <label class="evidence-label" for="evidenceEmail">SENDER EMAIL (OPTIONAL)</label>
-  <input class="evidence-input" id="evidenceEmail" type="email" inputmode="email" placeholder="name@organization.org" autocomplete="email">
-  <div class="evidence-actions"><button class="evidence-button" id="evidenceBtn" type="button">↗ Compare evidence against every claim</button><span class="evidence-footnote">When fetching, only public URLs are sent. Your message and any pasted source text stay in this browser.</span></div>
+  <div class="evidence-title-row">
+   <div class="evidence-heading">
+    <div class="evidence-kicker"><span class="evidence-live-dot"></span> OPTIONAL / LIVE SOURCE CHECK</div>
+    <h4>Compare the offer with a published page</h4>
+    <p>Bring the claims and the original rules together. OfferShield checks the message against the pages or text you provide.</p>
+   </div>
+   <span class="pill mint evidence-engine-pill">EVIDENCE ENGINE <b>v2</b></span>
+  </div>
+
+  <div class="evidence-field-grid">
+   <div class="evidence-field-card">
+    <div class="evidence-field-head">
+     <span class="evidence-step-number">01</span>
+     <div class="evidence-field-title"><label class="evidence-label" for="evidenceUrl">PUBLIC SOURCE PAGES</label><small>Paste the announcement, rules, FAQ or official details page.</small></div>
+     <span class="evidence-field-tag">UP TO 5</span>
+    </div>
+    <textarea class="evidence-input evidence-urls" id="evidenceUrl" rows="4" placeholder="https://organization.org/announcement&#10;https://organization.org/rules&#10;https://organization.org/faq" spellcheck="false" aria-label="Public source page URLs, one per line"></textarea>
+    <div class="evidence-hints"><span>Announcement</span><span>Rules</span><span>FAQ</span><span>Eligibility</span></div>
+   </div>
+
+   <div class="evidence-field-card evidence-local-card">
+    <div class="evidence-field-head">
+     <span class="evidence-step-number">02</span>
+     <div class="evidence-field-title"><label class="evidence-label" for="evidenceText">OR PASTE SOURCE PAGE TEXT</label><small>Use this when a website blocks automated fetching.</small></div>
+     <span class="evidence-field-tag local">LOCAL ONLY</span>
+    </div>
+    <textarea class="evidence-input evidence-urls evidence-source-text" id="evidenceText" rows="7" maxlength="45000" placeholder="Open the page yourself, copy the relevant public rules or FAQ text, and paste it here. Up to 45,000 characters." spellcheck="false" aria-label="Source page text compared locally"></textarea>
+    <div class="evidence-local-hint"><span>◈</span> Compared in this browser. This text is never uploaded.</div>
+   </div>
+  </div>
+
+  <div class="evidence-details-grid">
+   <label class="evidence-detail-field" for="evidenceOrg">
+    <span>CLAIMED ORGANIZATION NAME <i>OPTIONAL</i></span>
+    <input class="evidence-input" id="evidenceOrg" type="text" maxlength="100" placeholder="Example: Example University" autocomplete="organization">
+    <small>Checks whether the name appears in supplied text. It does not authenticate the organization.</small>
+   </label>
+   <label class="evidence-detail-field" for="evidenceEmail">
+    <span>SENDER EMAIL <i>OPTIONAL</i></span>
+    <input class="evidence-input" id="evidenceEmail" type="email" inputmode="email" placeholder="name@organization.org" autocomplete="email">
+    <small>Compare its domain with the source pages; this alone cannot prove who sent it.</small>
+   </label>
+  </div>
+
+  <div class="evidence-action-row">
+   <button class="evidence-button" id="evidenceBtn" type="button"><span class="evidence-button-icon">↗</span> Compare evidence against every claim <span class="evidence-button-arrow">→</span></button>
+   <div class="evidence-action-caption"><span class="evidence-lock">▣</span><span>Message text stays in your browser</span></div>
+  </div>
+  <div class="evidence-privacy-strip">
+   <span class="evidence-privacy-icon">◈</span>
+   <div><b>Privacy built into the workflow</b><p>When fetching, only public source URLs are sent to the fetch service. Your pasted message and any manually pasted source text stay in this browser.</p></div>
+  </div>
   <div class="evidence-status" id="evidenceStatus" role="status" aria-live="polite" hidden></div>
   <div class="evidence-output" id="evidenceOutput" hidden aria-live="polite"></div>
-  <p class="evidence-caveat">Important: supplying a URL does not authenticate the website. A match means wording was found on that page—not that the page is official, current, or trustworthy.</p>
+  <p class="evidence-caveat"><span>ⓘ</span><span>A source match is not a trust certificate. Supplied pages are not independently authenticated, and a wording match does not prove a page is official, current or safe.</span></p>
  </div>
 
 </section>
