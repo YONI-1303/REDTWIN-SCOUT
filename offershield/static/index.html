@@ -423,6 +423,9 @@ try{const saved=JSON.parse(localStorage.getItem("offershield-history")||"[]");if
  function money(x){return (String(x||"").match(/(?:\$|USD\s*|ETB\s*|EUR\s*|GBP\s*)(?:\d[\d,]*(?:\.\d{1,2})?)/gi)||[]).map(function(v){return v.replace(/\s+/g,"").replace(/,/g,"").toUpperCase();});}
  function hardCheck(claim,source,type){
   var a,b,claimState,sourceState;
+  var claimAI=/\bAI\b|artificial intelligence/i.test(claim);
+  var sourceAI=/\bAI\b|artificial intelligence/i.test(source);
+  if(claimAI&&!sourceAI)return {status:"review",why:"The message describes this as an AI opportunity, but the matched source passage does not explicitly confirm AI involvement. Check the rules or project track details."};
   if(type==="ELIGIBILITY"||type==="ELIGIBILITY & SAFEGUARDING"){
    var claimPermission=permissionState(claim),sourcePermission=permissionState(source);
    if(claimPermission!=="unknown"&&sourcePermission!=="unknown"){
