@@ -382,26 +382,96 @@ try{const saved=JSON.parse(localStorage.getItem("offershield-history")||"[]");if
   while((m=iso.exec(s)))out.push(m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0"));
   var re=/\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})(?:st|nd|rd|th)?[,]?\s+(20\d{2})\b/gi;
   while((m=re.exec(s))){var mo=new Date(m[1]+" 1, 2000").getMonth()+1;out.push(m[3]+"-"+String(mo).padStart(2,"0")+"-"+String(m[2]).padStart(2,"0"));}
+  return Array.from(new Set(out));
+ }
+ function deadlineDates(x){
+  var parts=String(x||"").replace(/\r/g,"").split(/(?<=[.!?])\s+|\n+/),out=[];
+  var cue=/\b(?:deadline|due date|submit by|apply by|closing date|applications? close|submission closes|registration closes|registration deadline)\b/i;
+  parts.forEach(function(part){if(cue.test(part))dates(part).forEach(function(d){if(out.indexOf(d)<0)out.push(d);});});
   return out;
  }
+ function teamRange(x){
+  var s=String(x||"");
+  if(!/\b(?:team|teams|team size|members?|participants?|group|individual)\b/i.test(s))return null;
+  var m=s.match(/\b(\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})\s*(?:(?:team\s+)?(?:members?|participants?|people|students))?\b/i);
+  if(m)return {min:Number(m[1]),max:Number(m[2])};
+  m=s.match(/\b(?:up to|at most|no more than|maximum of|max(?:imum)?)\s+(\d{1,2})\s*(?:members?|participants?|people|students)?\b/i);
+  if(m)return {min:1,max:Number(m[1])};
+  return null;
+ }
+ function ageFloor(x){
+  var s=String(x||""),m=s.match(/\b(?:at least|minimum age(?: of)?|aged?)\s*(?:of\s*)?(\d{1,2})\b/i);
+  if(!m)m=s.match(/\b(\d{1,2})\s*(?:years?\s+old|or older|and older)\b/i);
+  return m?Number(m[1]):null;
+ }
+ function permissionState(x){
+  var s=String(x||"");
+  var negative=/\b(?:do not|don't|does not|doesn't|need not|not required to)\s+(?:need|require|obtain|have|seek)\b[^.!?]{0,100}\b(?:parent|guardian)\b[^.!?]{0,70}\b(?:permission|consent|approval)\b|\b(?:parent|guardian)\b[^.!?]{0,55}\b(?:permission|consent|approval)\b[^.!?]{0,35}\b(?:not required|not needed|unnecessary|not necessary)\b/i;
+  var positive=/\b(?:must|need(?:s)? to|are required to|is required to|have to|should)\b[^.!?]{0,110}\b(?:permission|consent|approval)\b[^.!?]{0,55}\b(?:parent|guardian)\b|\b(?:must|need(?:s)? to|are required to|is required to|have to|should)\b[^.!?]{0,100}\b(?:parent|guardian)\b[^.!?]{0,70}\b(?:permission|consent|approval)\b|\b(?:parent|guardian)\b[^.!?]{0,55}\b(?:permission|consent|approval)\b[^.!?]{0,35}\b(?:required|needed|mandatory)\b/i;
+  if(negative.test(s))return "not_required";
+  if(positive.test(s))return "required";
+  return "unknown";
+ }
+ function feeState(x){
+  var s=String(x||"");
+  var noFee=/\bno\s+(?:(?:application|entry|registration|participation)\s+)?fees?\b|\bwithout\s+(?:an?\s+)?(?:(?:application|entry|registration|participation)\s+)?fee\b|\bzero\s+(?:application\s+|entry\s+|registration\s+)?fees?\b|\bno\s+(?:purchase|payment|donation)\s+(?:is\s+)?required\b|\bfree\s+(?:to\s+)?(?:apply|enter|participate)\b|\bparticipation\s+is\s+free\b|\bfee\s+(?:is\s+)?waived\b/i;
+  var demand=/\b(?:application|entry|registration|participation)?\s*fee\b[^.!?]{0,35}\b(?:is\s+)?(?:required|mandatory|due|must be paid)\b|\bmust\s+pay\b|\bpay\s+(?:an?\s+)?(?:(?:application|entry|registration|participation)\s+)?fee\b|\b(?:payment|deposit|charge)\s+(?:is\s+)?(?:required|mandatory|due)\b/i;
+  if(noFee.test(s))return "free";
+  if(demand.test(s))return "required";
+  return "unknown";
+ }
  function money(x){return (String(x||"").match(/(?:\$|USD\s*|ETB\s*|EUR\s*|GBP\s*)(?:\d[\d,]*(?:\.\d{1,2})?)/gi)||[]).map(function(v){return v.replace(/\s+/g,"").replace(/,/g,"").toUpperCase();});}
- function nums(x){return Array.from(new Set((String(x||"").match(/\b\d+(?:\.\d+)?\b/g)||[])));}
  function hardCheck(claim,source,type){
-  var a=dates(claim),b=dates(source);
-  if(type==="DATES & TIMELINES"&&a.length&&b.length)return a.some(function(d){return b.indexOf(d)>=0;})?{status:"supported",why:"The same calendar date appears in both passages."}:{status:"conflict",why:"The date values differ; confirm that both passages describe the same deadline or milestone."};
-  a=money(claim);b=money(source);
-  if((type==="FEES & PAYMENTS"||type==="PRIZES & BENEFITS")&&a.length&&b.length)return a.some(function(v){return b.indexOf(v)>=0;})?{status:"supported",why:"The same currency amount appears in both passages."}:{status:"conflict",why:"The currency amounts differ; check the fee type, currency or prize tier."};
-  if(type==="FEES & PAYMENTS"){
-   var cf=/\b(no\s+(?:application\s+)?fees?|free\s+to\s+apply|without\s+(?:an\s+)?(?:application\s+)?fee|fee\s+waived|waived)\b/i.test(claim);
-   var sf=/\b(no\s+(?:application\s+)?fees?|free\s+to\s+apply|without\s+(?:an\s+)?(?:application\s+)?fee|fee\s+waived|waived)\b/i.test(source);
-   var cp=/\b(?:application\s+)?fee\s+(?:is\s+)?required\b|\bmust\s+pay\b|\bpayment\s+is\s+required\b/i.test(claim);
-   var sp=/\b(?:application\s+)?fee\s+(?:is\s+)?required\b|\bmust\s+pay\b|\bpayment\s+is\s+required\b/i.test(source);
-   if((cf&&sp&&!sf)||(cp&&sf&&!sp)||(!cf&&sf&&/fee|payment|cost|paid|\$\s?\d/i.test(claim)))return {status:"conflict",why:"The message and source passage disagree about whether an application fee or payment is required."};
-   if(cf&&sf)return {status:"supported",why:"Both passages describe the relevant application as free or fee-free."};
+  var a,b,claimState,sourceState;
+  if(type==="ELIGIBILITY"||type==="ELIGIBILITY & SAFEGUARDING"){
+   var claimPermission=permissionState(claim),sourcePermission=permissionState(source);
+   if(claimPermission!=="unknown"&&sourcePermission!=="unknown"){
+    if(claimPermission!==sourcePermission)return {status:"conflict",why:"The message and source disagree about whether parent or guardian permission is required."};
+    return {status:"supported",why:"Both passages state the same parent or guardian permission requirement. Confirm the full age and jurisdiction context."};
+   }
+   var claimAge=ageFloor(claim),sourceAge=ageFloor(source);
+   if(claimAge!==null&&sourceAge!==null){
+    if(claimAge!==sourceAge)return {status:"conflict",why:"The minimum-age values differ between the message and the supplied source passage."};
+    return {status:"supported",why:"The same minimum age appears in both passages."};
+   }
+   if((claimAge!==null||sourceAge!==null)&&/(age|aged|years?\s+old|older)/i.test(claim+" "+source))return {status:"review",why:"An age requirement appears, but a directly comparable minimum-age statement was not found in both passages."};
   }
-  a=nums(claim);b=nums(source);
-  if(a.length&&b.length&&(type==="ELIGIBILITY"||type==="PARTICIPATION & TEAMS"||type==="SCHEDULE & DURATION")&&/(age|aged|grade|team|member|participant|hour|day|week|month)/i.test(claim+" "+source)){
-   return a.some(function(v){return b.indexOf(v)>=0;})?{status:"supported",why:"A numeric value is shared; verify its unit and context."}:{status:"conflict",why:"Numbers differ in comparable eligibility, team-size or duration passages."};
+  if(type==="PARTICIPATION & TEAMS"){
+   var claimTeam=teamRange(claim),sourceTeam=teamRange(source);
+   if(claimTeam&&sourceTeam){
+    if(claimTeam.min!==sourceTeam.min||claimTeam.max!==sourceTeam.max)return {status:"conflict",why:"The permitted team-size range differs. Compare both the minimum and maximum team sizes."};
+    return {status:"supported",why:"The minimum and maximum team sizes match."};
+   }
+   if(claimTeam||sourceTeam)return {status:"review",why:"A team-size limit appears in only one passage or is phrased differently; verify the exact permitted range."};
+  }
+  if(type==="DATES & TIMELINES"){
+   var claimDeadlines=deadlineDates(claim),sourceDeadlines=deadlineDates(source);
+   if(claimDeadlines.length&&sourceDeadlines.length){
+    var sameDates=claimDeadlines.length===sourceDeadlines.length&&claimDeadlines.every(function(d){return sourceDeadlines.indexOf(d)>=0;});
+    return sameDates?{status:"supported",why:"The date attached to the deadline/closing statement matches in both passages."}:{status:"conflict",why:"The deadline/closing dates differ. Other dates in the source, such as judging or announcement dates, do not count as the submission deadline."};
+   }
+   if(claimDeadlines.length||sourceDeadlines.length)return {status:"review",why:"A deadline date could not be paired with another deadline-specific date. A different event date is not enough to confirm it."};
+  }
+  if(type==="FEES & PAYMENTS"){
+   claimState=feeState(claim);sourceState=feeState(source);
+   if((claimState==="required"&&sourceState==="free")||(claimState==="free"&&sourceState==="required"))return {status:"conflict",why:"The message and source disagree about whether an entry/application fee or payment is required."};
+   if(claimState==="free"&&sourceState==="free")return {status:"supported",why:"Both passages state that the opportunity is free or has no required entry/application payment."};
+   if(claimState==="required"&&sourceState==="required"){
+    a=money(claim);b=money(source);
+    if(a.length&&b.length&&!a.some(function(v){return b.indexOf(v)>=0;}))return {status:"conflict",why:"Both passages describe a required fee, but the stated currency amounts differ."};
+    return {status:"supported",why:"Both passages describe a required payment. Verify the amount and what it covers."};
+   }
+   if(claimState!=="unknown"||sourceState!=="unknown")return {status:"review",why:"A payment or no-fee statement appears in only one passage; the other passage does not clearly establish the fee policy."};
+   if(/\b(?:fee|payment|deposit|charge|cost)\b/i.test(claim)||/\b(?:fee|payment|deposit|charge|cost)\b/i.test(source))return {status:"review",why:"Fee-related wording was found, but neither passage states the payment requirement clearly enough to confirm it."};
+  }
+  if(type==="PRIZES & BENEFITS"){
+   a=money(claim);b=money(source);
+   if(a.length&&b.length)return a.some(function(v){return b.indexOf(v)>=0;})?{status:"supported",why:"The same currency amount appears in both passages; confirm the prize tier and conditions."}:{status:"conflict",why:"The currency amounts differ; check the prize tier, currency and conditions."};
+  }
+  if(type==="SCHEDULE & DURATION"){
+   var q1=(String(claim).match(/\b\d+(?:\.\d+)?\s*(?:minutes?|hours?|days?|weeks?|months?|years?)\b/gi)||[]).map(function(v){return v.toLowerCase().replace(/\s+/g," ").trim();});
+   var q2=(String(source).match(/\b\d+(?:\.\d+)?\s*(?:minutes?|hours?|days?|weeks?|months?|years?)\b/gi)||[]).map(function(v){return v.toLowerCase().replace(/\s+/g," ").trim();});
+   if(q1.length&&q2.length)return q1.length===q2.length&&q1.every(function(v){return q2.indexOf(v)>=0;})?{status:"supported",why:"The duration values and units match."}:{status:"conflict",why:"The duration values or units differ between the message and source passage."};
   }
   return null;
  }
